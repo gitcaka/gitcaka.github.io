@@ -77,7 +77,14 @@ for (const file of [
   'projects/index.html',
   'projects/ros-mobile-manipulator-logistics/index.html',
   'media/highway.png',
-  'og.png',
+  'media/road.webp',
+  'media/robot.webp',
+  'media/carla.webp',
+  'media/chongqing-day.webp',
+  'media/chongqing-night.webp',
+  'media/chongqing-day-tall.webp',
+  'media/chongqing-night-tall.webp',
+  'og.jpg',
   '404.html',
   'robots.txt',
   'sitemap.xml',
@@ -86,8 +93,16 @@ for (const file of [
     throw new Error(`Missing static output: ${file}`);
 }
 const homepage = readFileSync(resolve(output, 'index.html'), 'utf8');
-if (!homepage.includes('room-canvas'))
-  throw new Error('Static homepage does not contain the 3D studio');
+for (const marker of [
+  'chongqing-day.webp',
+  'id="work"',
+  'id="about"',
+  'id="contact"',
+  'href="/resume/"',
+]) {
+  if (!homepage.includes(marker))
+    throw new Error('Missing homepage content: ' + marker);
+}
 if (!homepage.includes(siteUrl))
   throw new Error('Static homepage metadata has an unexpected site URL');
 writeFileSync(resolve(output, '.nojekyll'), '');

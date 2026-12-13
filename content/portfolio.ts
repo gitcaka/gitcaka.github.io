@@ -1,4 +1,4 @@
-export const resumeUpdated = '2026-10-09';
+export const resumeUpdated = '2026-11-11';
 export const githubUrl = 'https://github.com/gitcaka';
 export const portfolioWork = [
   {

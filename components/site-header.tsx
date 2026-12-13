@@ -1,135 +1,160 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { Languages, Menu, MonitorCog, Moon, Sun } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
-import { LogoMark } from './logo';
-import { FullPageLink } from './full-page-link';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useSite } from './site-context';
+import { BrushStroke, PlaneMark } from './sketches';
+
+const sections = [
+  { id: 'home', zh: '首页', en: 'Home' },
+  { id: 'work', zh: '作品', en: 'Work' },
+  { id: 'about', zh: '关于我', en: 'About' },
+  { id: 'contact', zh: '联系', en: 'Contact' },
+] as const;
 
 export function SiteHeader() {
-  const pathname = usePathname();
-  const { language, toggleLanguage, theme, cycleTheme, t } = useSite();
-  if (pathname === '/') return null;
-  const links = [
-    ['/', t.nav.home],
-    ['/projects', t.nav.projects],
-    ['/resume', language === 'zh' ? '简历' : 'Résumé'],
-    ['/outputs', t.nav.outputs],
-    ['/about', t.nav.about],
-    ['/contact', t.nav.contact],
-  ] as const;
-  const active = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href);
-  const ThemeIcon =
-    theme === 'dark' ? Moon : theme === 'light' ? Sun : MonitorCog;
+  const path = usePathname();
+  const home = path === '/';
+  const { language, toggleLanguage, theme, cycleTheme } = useSite();
+  const zh = language === 'zh';
+  const night = theme === 'dark';
+  const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const [active, setActive] = useState('home');
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    if (!home) return;
+    const elements = sections.map(({ id }) => document.getElementById(id));
+    function update() {
+      setSolid(window.scrollY > 48);
+      const atBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 4;
+      let current = 'home';
+      for (const item of elements) {
+        if (
+          item &&
+          item.getBoundingClientRect().top <= window.innerHeight * 0.36
+        )
+          current = item.id;
+      }
+      setActive(atBottom ? 'contact' : current);
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [home, language]);
+
+  useEffect(() => {
+    if (!open) return;
+    header.current
+      ?.querySelector<HTMLAnchorElement>('nav a')
+      ?.focus({ preventScroll: true });
+    const close = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        !header.current?.contains(event.target)
+      )
+        setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('focusin', close);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('focusin', close);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+  const themeLabel = night
+    ? zh
+      ? '切换到白天'
+      : 'Switch to day'
+    : zh
+      ? '切换到夜晚'
+      : 'Switch to night';
+  const selected = home
+    ? active
+    : path.startsWith('/projects')
+      ? 'work'
+      : path.startsWith('/contact')
+        ? 'contact'
+        : 'about';
   return (
-    <header className="site-header">
-      <div className="header-inner">
-        <FullPageLink
-          className="brand"
-          href="/"
-          aria-label={language === 'zh' ? '曹武康首页' : 'Wukang Cao home'}
+    <header
+      ref={header}
+      className={
+        'journal-header' +
+        (home ? ' on-home' : '') +
+        (!home || solid || open ? ' is-solid' : '')
+      }
+    >
+      <div className="edge-width journal-bar">
+        <a
+          className="sign"
+          href={home ? '#home' : '/'}
+          onClick={() => setOpen(false)}
+          aria-label={zh ? '曹武康的主页' : 'Wukang Cao home'}
         >
-          <LogoMark />
-          <span>
-            <strong>{language === 'zh' ? '曹武康' : 'Wukang Cao'}</strong>
-            <small>PERCEPTION · SYSTEMS</small>
-          </span>
-        </FullPageLink>
+          <PlaneMark />
+          Wukang Cao
+        </a>
         <nav
-          className="desktop-nav"
-          aria-label={language === 'zh' ? '主导航' : 'Primary navigation'}
+          id="main-nav"
+          className={open ? 'nav-visible' : ''}
+          aria-label={zh ? '主导航' : 'Main navigation'}
         >
-          {links.map(([href, label]) => (
-            <FullPageLink
-              key={href}
-              href={href}
-              aria-current={active(href) ? 'page' : undefined}
+          {sections.map((item) => (
+            <a
+              key={item.id}
+              href={(home ? '#' : '/#') + item.id}
+              onClick={() => setOpen(false)}
+              aria-current={selected === item.id ? 'location' : undefined}
             >
-              {label}
-            </FullPageLink>
+              {item[language]}
+              <BrushStroke />
+            </a>
           ))}
         </nav>
-        <div className="header-actions">
-          <Button
-            variant="outline"
-            size="icon-lg"
+        <div className="journal-tools">
+          <button
+            lang={zh ? 'en' : 'zh-CN'}
+            aria-label={zh ? 'Switch to English' : '切换到中文'}
             onClick={toggleLanguage}
-            aria-label={language === 'zh' ? 'Switch to English' : '切换到中文'}
-            title={language === 'zh' ? 'English' : '中文'}
           >
-            <Languages />
-            <span className="action-text">
-              {language === 'zh' ? 'EN' : '中'}
-            </span>
-          </Button>
-          <Button
-            variant="outline"
-            size="icon-lg"
+            {zh ? 'EN' : '中文'}
+          </button>
+          <span aria-hidden="true" />
+          <button
             onClick={cycleTheme}
-            aria-label={`${t.theme.label}: ${t.theme[theme]}`}
-            title={`${t.theme.label}: ${t.theme[theme]}`}
+            aria-label={themeLabel}
+            title={themeLabel}
           >
-            <ThemeIcon />
-          </Button>
-          <Sheet>
-            <SheetTrigger
-              render={
-                <Button
-                  id="mobile-menu-trigger"
-                  className="mobile-menu-trigger"
-                  variant="outline"
-                  size="icon-lg"
-                  aria-label={language === 'zh' ? '打开菜单' : 'Open menu'}
-                />
-              }
-            >
-              <Menu />
-            </SheetTrigger>
-            <SheetContent className="mobile-menu-panel" side="right">
-              <SheetHeader>
-                <SheetTitle>
-                  <span className="mobile-brand">
-                    <LogoMark compact />{' '}
-                    {language === 'zh' ? '曹武康' : 'Wukang Cao'}
-                  </span>
-                </SheetTitle>
-                <SheetDescription>
-                  {language === 'zh'
-                    ? '自动驾驶感知与智能系统'
-                    : 'Autonomous perception and intelligent systems'}
-                </SheetDescription>
-              </SheetHeader>
-              <nav
-                className="mobile-nav"
-                aria-label={
-                  language === 'zh' ? '移动端导航' : 'Mobile navigation'
-                }
-              >
-                {links.map(([href, label], index) => (
-                  <FullPageLink
-                    key={href}
-                    href={href}
-                    aria-current={active(href) ? 'page' : undefined}
-                    aria-label={label}
-                  >
-                    <span>{String(index + 1).padStart(2, '0')}</span>
-                    {label}
-                  </FullPageLink>
-                ))}
-              </nav>
-            </SheetContent>
-          </Sheet>
+            {night ? <Sun size={22} /> : <Moon size={22} />}
+          </button>
+          <button
+            ref={menuButton}
+            className="menu-switch"
+            aria-controls="main-nav"
+            aria-expanded={open}
+            aria-label={zh ? '菜单' : 'Menu'}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
         </div>
       </div>
     </header>

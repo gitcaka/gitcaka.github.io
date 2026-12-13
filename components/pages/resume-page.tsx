@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowLeft, Printer, CodeXml as Github, Mail } from 'lucide-react';
+import { ArrowLeft, Printer, Mail } from 'lucide-react';
+import { GitHubIcon as Github } from '@/components/sketches';
 import { useSite } from '@/components/site-context';
 import { FullPageLink } from '@/components/full-page-link';
 import { resumeProjects, resumeUpdated, githubUrl } from '@/content/portfolio';
@@ -111,13 +112,12 @@ export function ResumePage({ embedded = false }: { embedded?: boolean }) {
       </section>
       <section className="resume-section">
         <h2>{zh ? '项目经历' : 'Project experience'}</h2>
-        {resumeProjects.map((project, i) => (
+        {resumeProjects.map((project) => (
           <article key={project.title.en}>
             <div className="resume-meta">
               <span>
                 {project.period.replace('Present', zh ? '至今' : 'Present')}
               </span>
-              <span>0{i + 1}</span>
             </div>
             <h3>{localize(project.title, language)}</h3>
             <small>{project.tags}</small>

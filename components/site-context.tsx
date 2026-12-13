@@ -5,7 +5,7 @@ import type { Language, ThemePreference } from '@/content/types';
 import { dictionaries } from '@/locales';
 
 const LANGUAGE_KEY = 'wc-language';
-const THEME_KEY = 'wc-theme';
+const THEME_KEY = 'wc-lighting';
 
 interface SiteContextValue {
   language: Language;
@@ -21,32 +21,19 @@ const SiteContext = createContext<SiteContextValue | null>(null);
 
 export function SiteProviders({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>('zh');
-  const [theme, setThemeState] = useState<ThemePreference>('dark');
+  const [theme, setThemeState] = useState<ThemePreference>('light');
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const savedLanguage = localStorage.getItem(
-        LANGUAGE_KEY,
-      ) as Language | null;
-      const preferred = navigator.language.toLowerCase().startsWith('zh')
-        ? 'zh'
-        : 'en';
-      setLanguageState(
-        savedLanguage === 'zh' || savedLanguage === 'en'
-          ? savedLanguage
-          : preferred,
-      );
-      const savedTheme = localStorage.getItem(
-        THEME_KEY,
-      ) as ThemePreference | null;
-      if (
-        savedTheme === 'dark' ||
-        savedTheme === 'light' ||
-        savedTheme === 'system'
-      )
+    try {
+      const savedLanguage = localStorage.getItem(LANGUAGE_KEY);
+      if (savedLanguage === 'zh' || savedLanguage === 'en')
+        setLanguageState(savedLanguage);
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'dark' || savedTheme === 'light')
         setThemeState(savedTheme);
-    });
-    return () => cancelAnimationFrame(frame);
+    } catch {
+      /* Keep the default when storage is disabled. */
+    }
   }, []);
 
   useEffect(() => {
@@ -69,16 +56,21 @@ export function SiteProviders({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (value: Language) => {
     setLanguageState(value);
-    localStorage.setItem(LANGUAGE_KEY, value);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, value);
+    } catch {
+      /* The in-memory setting still works. */
+    }
   };
   const setTheme = (value: ThemePreference) => {
     setThemeState(value);
-    localStorage.setItem(THEME_KEY, value);
+    try {
+      localStorage.setItem(THEME_KEY, value);
+    } catch {
+      /* The in-memory setting still works. */
+    }
   };
-  const cycleTheme = () =>
-    setTheme(
-      theme === 'dark' ? 'light' : theme === 'light' ? 'system' : 'dark',
-    );
+  const cycleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
   const value = {
     language,
     setLanguage,

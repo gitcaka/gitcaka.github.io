@@ -1,603 +1,390 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import {
-  ArrowUpRight,
-  BookOpen,
   Check,
-  CodeXml,
+  ChevronDown,
+  Copy,
   FileText,
-  Grid2X2,
-  Home,
-  Languages,
   Mail,
-  Minus,
-  Moon,
-  MousePointer2,
-  Plus,
-  Printer,
-  RotateCcw,
-  Sun,
-  Tags,
-  Wrench,
-  X,
+  MapPin,
+  Play,
 } from 'lucide-react';
-import { RoomScene, type RoomControls } from '@/components/room-scene';
-import { useSite } from '@/components/site-context';
-import { FullPageLink } from '@/components/full-page-link';
-import { ResumePage } from './resume-page';
-import {
-  findRoomObject,
-  roomObjects,
-  type RoomObjectId,
-  type RoomView,
-} from '@/content/room';
 import { portfolioWork, githubUrl } from '@/content/portfolio';
-import { getProject } from '@/content/projects';
-import { outputs } from '@/content/outputs';
-import { profile } from '@/content/profile';
-import { localize } from '@/lib/content';
+import { contact } from '@/content/contact';
+import { useSite } from '@/components/site-context';
+import { RiverSound } from '@/components/river-sound';
+import { BrushStroke, Flight, GitHubIcon } from '@/components/sketches';
 
-export function HomePage() {
-  const { language, toggleLanguage } = useSite();
-  const zh = language === 'zh';
-  const [active, setActive] = useState<RoomObjectId | null>(null);
-  const [readerOpen, setReaderOpen] = useState(false);
-  const [returning, setReturning] = useState(false);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(
-    'loading',
-  );
-  const [night, setNight] = useState(false);
-  const [labels, setLabels] = useState(true);
-  const [inventory, setInventory] = useState(false);
-  const [view, setView] = useState<RoomView>('overview');
-  const [visited, setVisited] = useState<Set<RoomObjectId>>(new Set());
-  const [copied, setCopied] = useState<'idle' | 'ok' | 'failed'>('idle');
-  const controls = useRef<RoomControls>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const inventoryButton = useRef<HTMLButtonElement>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
-  const select = useCallback(
-    (id: RoomObjectId) => {
-      if (active || returning) return;
-      lastFocus.current = document.activeElement as HTMLElement;
-      setInventory(false);
-      setActive(id);
-      setVisited((prev) => new Set(prev).add(id));
-      if (status === 'failed') setReaderOpen(true);
+const selected = [
+  {
+    slug: 'zero-shot-road-spillage',
+    image: 'road',
+    alt: {
+      zh: '搭载摄像头和激光雷达的白色测试车',
+      en: 'A test vehicle fitted with cameras and lidar',
     },
-    [active, returning, status],
-  );
-  const inspectReady = useCallback(() => setReaderOpen(true), []);
-  const restored = useCallback(() => {
-    setReturning(false);
-    requestAnimationFrame(() => {
-      const target = lastFocus.current;
-      (target?.isConnected && target !== document.body
-        ? target
-        : inventoryButton.current
-      )?.focus({ preventScroll: true });
+    title: { zh: '识别路上的抛洒物', en: 'Spotting debris on the road' },
+    text: {
+      zh: '把相机拍到的物体和车道位置对起来，判断哪些物体值得向驾驶员发出预警。',
+      en: 'Matching objects to road boundaries so drivers are warned about debris in their path.',
+    },
+    label: { zh: '机器视觉', en: 'Machine vision' },
+  },
+  {
+    slug: 'multimodal-cooperative-driving',
+    image: 'carla',
+    alt: {
+      zh: '仿真路口的两路车载相机画面',
+      en: 'Two camera views of a simulated junction',
+    },
+    title: { zh: '让两辆车共享视野', en: 'Two views of one junction' },
+    text: {
+      zh: '在 CARLA 的模拟路口，让两辆车交换各自看到的信息，观察它们何时减速、何时通过。',
+      en: 'I test how sharing observations between cars in CARLA changes when they slow down or cross.',
+    },
+    label: { zh: '驾驶仿真', en: 'Driving simulation' },
+  },
+  {
+    slug: 'ros-mobile-manipulator-logistics',
+    image: 'robot',
+    alt: {
+      zh: '场地里正在搬运包裹的移动机械臂',
+      en: 'The mobile manipulator in its test arena',
+    },
+    title: { zh: '教机械臂取快递', en: 'Teaching a robot to pick up parcels' },
+    text: {
+      zh: '从小车停车到吸盘落下，把导航、相机定位和抓取动作连起来，让包裹稳稳落进后备箱。',
+      en: 'Linking navigation, vision and a suction gripper to deliver a parcel to the trunk of a car.',
+    },
+    label: { zh: '移动机器人', en: 'Mobile robotics' },
+  },
+];
+
+function LocalTime() {
+  const [time, setTime] = useState('');
+  useEffect(() => {
+    const clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Shanghai',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
     });
+    const tick = () => setTime(clock.format(new Date()));
+    tick();
+    const timer = window.setInterval(tick, 10000);
+    return () => window.clearInterval(timer);
   }, []);
-  const close = useCallback(() => {
-    if (!active) return;
-    setReaderOpen(false);
-    setActive(null);
-    if (status !== 'ready') restored();
-    else setReturning(true);
-  }, [active, status, restored]);
-  const sceneStatus = useCallback(
-    (value: 'ready' | 'failed') => {
-      setStatus(value);
-      if (value === 'failed') restored();
-      if (value === 'failed' && active) setReaderOpen(true);
-    },
-    [active, restored],
-  );
-  useEffect(() => {
-    if (readerOpen && !dialog.current?.open) {
-      dialog.current?.showModal();
-      closeButton.current?.focus();
-    } else if (!readerOpen && dialog.current?.open) dialog.current.close();
-  }, [readerOpen]);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (active) {
-          e.preventDefault();
-          close();
-        } else setInventory(false);
-      }
-    };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, [active, close]);
-  const item = active ? findRoomObject(active) : null;
-  const project = item && 'slug' in item ? getProject(item.slug) : null;
-  const chooseView = (name: RoomView) => {
-    setView(name);
-    controls.current?.view(name);
-  };
+  return <time>{time}</time>;
+}
+
+function Skyline() {
+  const { theme } = useSite();
+  const [nightReady, setNightReady] = useState(false);
+  const night = theme === 'dark';
   return (
-    <main
-      className={`immersive-home ${night ? 'room-night' : 'room-day'}`}
-      id="top"
-    >
-      <RoomScene
-        ref={controls}
-        active={active}
-        returning={returning}
-        night={night}
-        showLabels={labels}
-        onPick={select}
-        onInspectReady={inspectReady}
-        onRestored={restored}
-        onStatus={sceneStatus}
-      />
-      <div className="room-vignette" />
-      <header className="room-header room-hud">
-        <div className="room-brand">
-          <span className="room-monogram">
-            wc<span>.</span>
-          </span>
-          <div>
-            <h1>{zh ? '曹武康的工作室' : 'Wukang’s studio'}</h1>
-            <p>CODE · ROBOTICS · A LITTLE CURIOSITY</p>
-          </div>
-        </div>
-        <div className="room-header-actions">
-          <button
-            type="button"
-            onClick={toggleLanguage}
-            aria-label={zh ? 'Switch to English' : '切换到中文'}
-          >
-            <Languages size={18} />
-            <span>{zh ? 'EN' : '中'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setNight(!night)}
-            aria-label={
-              night
-                ? zh
-                  ? '打开日光'
-                  : 'Daylight'
-                : zh
-                  ? '切换夜晚'
-                  : 'Night mode'
-            }
-            aria-pressed={night}
-          >
-            {night ? <Moon size={18} /> : <Sun size={18} />}
-          </button>
-          <button
-            type="button"
-            onClick={() => setLabels(!labels)}
-            aria-label={
-              zh ? '显示或隐藏物件提示' : 'Show or hide object labels'
-            }
-            aria-pressed={labels}
-          >
-            <Tags size={18} />
-          </button>
-          <button
-            type="button"
-            className="inventory-trigger"
-            ref={inventoryButton}
-            aria-label={zh ? '物件目录' : 'Objects'}
-            onClick={() => setInventory(!inventory)}
-            aria-expanded={inventory}
-            aria-controls="room-inventory"
-          >
-            <Grid2X2 size={17} />
-            <span>{zh ? '物件目录' : 'Objects'}</span>
-          </button>
-        </div>
-      </header>
-      {status === 'loading' && (
-        <div className="room-loading" role="status">
-          <span className="room-loading-orbit" />
-          <p>{zh ? '正在打开工作室…' : 'Opening the studio…'}</p>
-        </div>
-      )}
-      {status === 'failed' && (
-        <div className="room-fallback">
-          <Wrench size={30} />
-          <h2>
-            {zh
-              ? '这个设备暂时无法显示 3D'
-              : '3D is unavailable on this device'}
-          </h2>
-          <p>
-            {zh
-              ? '仍然可以从物件目录阅读简历、查看项目。'
-              : 'You can still explore every project and the résumé through the object list.'}
-          </p>
-          <button type="button" onClick={() => setInventory(true)}>
-            {zh ? '打开物件目录' : 'Explore the objects'}
-          </button>
-          <FullPageLink href="/resume">
-            {zh ? '直接阅读简历' : 'Read résumé'}
-          </FullPageLink>
-        </div>
-      )}
-      <div className="room-caption room-hud">
-        <span className="room-availability">
-          <i />
-          {zh ? '正在寻找新的工作机会' : 'OPEN TO WORK'}
-        </span>
-        <h2>
-          {zh ? '随便看看，\n这里有我的故事。' : 'Make yourself at home.'}
-        </h2>
-        <p>
-          <span className="room-desktop-hint">
-            {zh
-              ? '拖动环顾 · 滚轮缩放 · 点击物件探索'
-              : 'Drag to look around · Scroll to zoom · Click to explore'}
-          </span>
-          <span className="room-touch-hint">
-            {zh
-              ? '单指环顾 · 双指缩放 · 轻触物件探索'
-              : 'Drag to orbit · Pinch to zoom · Tap to explore'}
-          </span>
-        </p>
-      </div>
-      <div className="room-bottom room-hud">
-        <nav
-          className="room-views"
-          aria-label={zh ? '房间视角' : 'Room viewpoints'}
+    <div className="skyline" aria-hidden="true">
+      <picture>
+        <source
+          media="(max-aspect-ratio: 1/1)"
+          srcSet="/media/chongqing-day-tall.webp"
+        />
+        <img fetchPriority="high" alt="" src="/media/chongqing-day.webp" />
+      </picture>
+      {(night || nightReady) && (
+        <picture
+          className={
+            night && nightReady ? 'night-view visible-sky' : 'night-view'
+          }
         >
-          {(
-            [
-              ['overview', Home, zh ? '全景' : 'Room'],
-              ['desk', FileText, zh ? '工作台' : 'Desk'],
-              ['garage', Wrench, zh ? '机器人角' : 'Workshop'],
-              ['shelf', BookOpen, zh ? '作品架' : 'Shelf'],
-            ] as const
-          ).map(([id, Icon, label]) => (
-            <button
-              type="button"
-              key={id}
-              onClick={() => chooseView(id)}
-              aria-pressed={view === id}
-              disabled={!!active || returning || status !== 'ready'}
-            >
-              <Icon size={17} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="room-zoom">
-          <button
-            type="button"
-            onClick={() => controls.current?.zoom(0.85)}
-            aria-label={zh ? '缩小房间' : 'Zoom out'}
-            disabled={status !== 'ready' || !!active || returning}
+          <source
+            media="(max-aspect-ratio: 1/1)"
+            srcSet="/media/chongqing-night-tall.webp"
+          />
+          <img
+            alt=""
+            src="/media/chongqing-night.webp"
+            onLoad={() => setNightReady(true)}
+          />
+        </picture>
+      )}
+    </div>
+  );
+}
+
+function Welcome() {
+  const { language } = useSite();
+  const zh = language === 'zh';
+  return (
+    <section id="home" className="arrival" aria-labelledby="my-name">
+      <Skyline />
+      <div className="greeting">
+        <span className="hello">
+          Hello, I'm <BrushStroke />
+        </span>
+        <h1 id="my-name">
+          {zh ? '曹武康' : 'Wukang Cao'}
+          <svg
+            viewBox="0 0 52 48"
+            aria-hidden="true"
+            className="sun-strokes"
+            fill="currentColor"
           >
-            <Minus size={17} />
-          </button>
-          <button
-            type="button"
-            onClick={() => controls.current?.zoom(1.17)}
-            aria-label={zh ? '放大房间' : 'Zoom in'}
-            disabled={status !== 'ready' || !!active || returning}
+            <path d="M3 24Q3 14 9 3Q14 -1 15 5L7 25Q3 30 3 24ZM16 30Q25 16 37 12Q45 11 40 17L20 34Q14 37 16 30ZM25 41Q40 35 49 38Q54 43 47 44L26 46Q21 45 25 41Z" />
+          </svg>
+          <Flight />
+        </h1>
+        <p>
+          {zh
+            ? '在重庆读研，探索自动驾驶与机器人。'
+            : 'I study robotics and self-driving cars'}
+          <br />
+          {zh
+            ? '也喜欢写代码，做些有趣的小东西。'
+            : 'in Chongqing. I also make web apps.'}
+        </p>
+        <div className="welcome-links">
+          <a className="paper-link" href="/resume/">
+            <FileText size={19} />
+            {zh ? '查看简历' : 'Résumé'}
+          </a>
+          <a
+            className="welcome-icon"
+            href={githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub"
+            title="GitHub"
           >
-            <Plus size={17} />
-          </button>
-          <button
-            type="button"
-            onClick={() => chooseView('overview')}
-            aria-label={zh ? '重置房间视角' : 'Reset room view'}
-            disabled={status !== 'ready' || !!active || returning}
+            <GitHubIcon size={26} />
+          </a>
+          <a
+            className="welcome-icon"
+            aria-label={zh ? '发邮件' : 'Email me'}
+            title={contact.email}
+            href={'mailto:' + contact.email}
           >
-            <RotateCcw size={16} />
-          </button>
+            <Mail size={27} strokeWidth={1.9} />
+          </a>
         </div>
       </div>
-      <div className="room-progress room-hud">
-        <span>
-          {String(visited.size).padStart(2, '0')} / {roomObjects.length}
+      <div className="edge-width horizon">
+        <span className="location">
+          <MapPin size={17} strokeWidth={2} />
+          {zh ? '中国 · 重庆' : 'Chongqing, CN'}
+          <LocalTime />
         </span>
-        {zh ? '个物件已探索' : 'objects explored'}
-        <a href={githubUrl} target="_blank" rel="noreferrer">
-          <CodeXml size={15} />
-          gitcaka
-          <ArrowUpRight size={13} />
+        <a
+          href="#work"
+          className="down"
+          aria-label={zh ? '向下浏览作品' : 'Scroll to work'}
+        >
+          <span>{zh ? '向下探索' : 'Explore'}</span>
+          <ChevronDown size={23} />
+        </a>
+        <RiverSound />
+      </div>
+    </section>
+  );
+}
+
+function WebProjects() {
+  const { language } = useSite();
+  const zh = language === 'zh';
+  const [active, setActive] = useState(0);
+  const item = portfolioWork[active];
+  return (
+    <div className="web-projects">
+      <div>
+        <h3>{zh ? '网页作品' : 'Built for the browser'}</h3>
+        <ul>
+          {portfolioWork.map((work, i) => (
+            <li key={work.id}>
+              <button
+                aria-pressed={i === active}
+                aria-controls="web-preview"
+                onClick={() => setActive(i)}
+              >
+                {work.title[language]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div id="web-preview" aria-live="polite">
+        <a
+          className="browser-shot"
+          href={item.demo}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={(zh ? '打开演示 ' : 'Open demo ') + item.title[language]}
+        >
+          <img
+            className="web-screen"
+            loading="lazy"
+            src={item.image}
+            alt={item.title[language]}
+          />
+        </a>
+        <p>{item.description[language]}</p>
+        <div className="ink-links">
+          <a href={item.demo} target="_blank" rel="noreferrer">
+            <Play size={15} />
+            {zh ? '静态演示' : 'Static demo'}
+          </a>
+          <a
+            href={githubUrl + '/' + item.repo}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <GitHubIcon size={17} />
+            {zh ? '查看源码' : 'Source'}
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SelectedWork() {
+  const { language } = useSite();
+  const zh = language === 'zh';
+  return (
+    <section id="work" className="story-width field-work">
+      <div className="section-top">
+        <h2>
+          {zh ? '精选作品' : 'Selected work'}
+          <BrushStroke />
+        </h2>
+        <a className="ink-link" href="/projects/">
+          {zh ? '全部项目' : 'All projects'}
         </a>
       </div>
-      {active && !readerOpen && (
-        <div className="room-picking" role="status">
-          <MousePointer2 size={16} />
-          {zh ? '拿起查看…' : 'Taking a closer look…'}
-          <button type="button" onClick={close}>
-            {zh ? '放回' : 'Put back'}
+      <div className="gallery">
+        {selected.map((item) => (
+          <a href={'/projects/' + item.slug + '/'} key={item.image}>
+            <div className={'project-view view-' + item.image}>
+              <img
+                loading="lazy"
+                src={'/media/' + item.image + '.webp'}
+                alt={item.alt[language]}
+              />
+            </div>
+            <span>{item.label[language]}</span>
+            <h3>{item.title[language]}</h3>
+            <p>{item.text[language]}</p>
+          </a>
+        ))}
+      </div>
+      <WebProjects />
+    </section>
+  );
+}
+
+function About() {
+  const { language } = useSite();
+  const zh = language === 'zh';
+  return (
+    <section id="about" className="story-width bio-spread">
+      <h2>
+        {zh ? '关于我' : 'About me'}
+        <BrushStroke />
+      </h2>
+      <div>
+        <p>
+          {zh
+            ? '我叫曹武康，2020 年来到重庆交通大学。本科学的是交通设备与控制工程，现在在这里读交通运输硕士。'
+            : 'I’m Wukang Cao. I came to Chongqing Jiaotong University in 2020 to study transportation equipment and control engineering. I stayed on for a master’s degree in transportation.'}
+        </p>
+        <p>
+          {zh
+            ? '我感兴趣的问题常常从一个路口开始。前面的大车挡住了视线，旁边那辆车看到了什么？如果它能把这条信息传过来，我们的车会不会早一点减速？'
+            : 'A lot of my questions start at a junction. If a truck blocks our view, what can the car next to us see? If it could tell us, would our car slow down sooner?'}
+        </p>
+        <p>
+          {zh
+            ? '为弄清这些问题，我在仿真里反复跑同一段路，回看两辆车各自的录像。离开模拟器，我也会给小车装相机、调机械臂，或者做一个能看懂实验结果的网页。'
+            : 'To find out, I replay the same stretch of road in simulation and compare the two recordings. Away from the simulator, I work with cameras and robot arms, and build web apps to make sense of the results.'}
+        </p>
+        <div className="ink-links">
+          <a href="/resume/">{zh ? '个人简历' : 'Résumé'}</a>
+          <a href="/outputs/">{zh ? '论文与奖项' : 'Papers and awards'}</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const { language } = useSite();
+  const zh = language === 'zh';
+  const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle');
+  useEffect(() => {
+    if (copy === 'idle') return;
+    const timer = window.setTimeout(() => setCopy('idle'), 2500);
+    return () => clearTimeout(timer);
+  }, [copy]);
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(contact.email!);
+      setCopy('done');
+    } catch {
+      setCopy('failed');
+    }
+  }
+  return (
+    <section id="contact" className="farewell">
+      <div className="story-width">
+        <h2>
+          {zh ? '来聊聊吧' : 'Get in touch'}
+          <Flight />
+        </h2>
+        <p>
+          {zh
+            ? '想交流项目、聊工作机会，或是打个招呼，欢迎给我写信。'
+            : 'For project ideas, work opportunities or just a hello, drop me a line.'}
+        </p>
+        <div className="mail-line">
+          <a href={'mailto:' + contact.email}>{contact.email}</a>
+          <button
+            onClick={copyEmail}
+            title={zh ? '复制邮箱' : 'Copy email'}
+            aria-label={zh ? '复制邮箱' : 'Copy email'}
+          >
+            {copy === 'done' ? <Check size={20} /> : <Copy size={20} />}
           </button>
+          <a
+            href={githubUrl}
+            aria-label="GitHub"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <GitHubIcon />
+          </a>
         </div>
-      )}
-      {inventory && (
-        <aside
-          className="room-inventory room-hud"
-          id="room-inventory"
-          aria-label={zh ? '物件目录' : 'Object directory'}
-        >
-          <div className="inventory-heading">
-            <div>
-              <small>THE OBJECTS IN MY ROOM</small>
-              <h2>
-                {zh ? '每件物品，都有故事。' : 'Every object has a story.'}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setInventory(false)}
-              aria-label={zh ? '关闭目录' : 'Close directory'}
-            >
-              <X size={18} />
-            </button>
-          </div>
-          <div className="inventory-items">
-            {roomObjects.map((object, index) => (
-              <button
-                type="button"
-                key={object.id}
-                onClick={() => select(object.id)}
-              >
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <strong>{object.label[language]}</strong>
-                  <small>{object.hint[language]}</small>
-                </div>
-                {visited.has(object.id) ? (
-                  <Check size={16} />
-                ) : (
-                  <ArrowUpRight size={16} />
-                )}
-              </button>
-            ))}
-          </div>
-          <div className="inventory-footer">
-            <FullPageLink href="/resume">
-              {zh ? '简历网页 / 打印版' : 'Résumé / printable version'}
-              <ArrowUpRight size={14} />
-            </FullPageLink>
-            <FullPageLink href="/projects">
-              {zh ? '全部工程项目' : 'All engineering projects'}
-              <ArrowUpRight size={14} />
-            </FullPageLink>
-          </div>
-        </aside>
-      )}
-      <dialog
-        ref={dialog}
-        className={`room-reader ${item?.kind === 'resume' ? 'is-paper' : ''}`}
-        aria-labelledby="reader-title"
-        onCancel={(e) => {
-          e.preventDefault();
-          close();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        onPointerUp={(e) => e.stopPropagation()}
-      >
-        <div className="reader-toolbar">
-          <div>
-            <span className="reader-object-dot" />
-            <h2 id="reader-title">{item?.label[language]}</h2>
-            <small>{zh ? '来自曹武康的工作室' : 'FROM WUKANG’S STUDIO'}</small>
-          </div>
-          <div>
-            {item?.kind === 'resume' && (
-              <button
-                type="button"
-                onClick={() => window.print()}
-                aria-label={zh ? '打印简历' : 'Print résumé'}
-              >
-                <Printer size={17} />
-              </button>
-            )}
-            <button
-              type="button"
-              ref={closeButton}
-              onClick={close}
-              className="reader-close"
-            >
-              <X size={18} />
-              <span>{zh ? '放回房间' : 'Put it back'}</span>
-            </button>
-          </div>
+        <div className="copy-result" role="status">
+          {copy === 'done'
+            ? zh
+              ? '邮箱地址已复制'
+              : 'Email address copied'
+            : copy === 'failed'
+              ? zh
+                ? '请选中邮箱地址手动复制'
+                : 'Select the address to copy it manually'
+              : ''}
         </div>
-        <div className="reader-content" key={active}>
-          {item?.kind === 'resume' && <ResumePage embedded />}
-          {item?.kind === 'works' && (
-            <div className="room-work-content">
-              <small className="reading-kicker">ON MY SCREEN / GITCAKA</small>
-              <h3>
-                {zh ? '把想法，做成作品。' : 'Ideas you can actually try.'}
-              </h3>
-              <p>
-                {zh
-                  ? '这些是我的公开 Web 作品。点击演示亲自体验，或到 GitHub 查看代码。'
-                  : 'Explore my public web projects through their live demos and source code.'}
-              </p>
-              <div className="room-work-grid">
-                {portfolioWork.map((work) => (
-                  <article key={work.id}>
-                    <a href={work.demo} target="_blank" rel="noreferrer">
-                      <Image
-                        unoptimized
-                        src={work.image}
-                        width={1280}
-                        height={800}
-                        alt={work.title[language]}
-                      />
-                    </a>
-                    <h4>{work.title[language]}</h4>
-                    <p>{work.description[language]}</p>
-                    <div>
-                      <a href={work.demo} target="_blank" rel="noreferrer">
-                        {zh ? '体验演示' : 'Try demo'}
-                        <ArrowUpRight size={14} />
-                      </a>
-                      <a
-                        href={`${githubUrl}/${work.repo}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <CodeXml size={14} />
-                        {zh ? '代码' : 'Code'}
-                      </a>
-                      <small>{zh ? '静态示例' : 'Static demo'}</small>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-          {project && (
-            <div className="room-project-content">
-              <small className="reading-kicker">
-                {localize(project.category, language)}
-              </small>
-              <h3>{localize(project.title, language)}</h3>
-              <p className="reading-lead">
-                {localize(project.summary, language)}
-              </p>
-              <div className="reading-tech">
-                {project.technologies.map((tech) => (
-                  <span key={tech}>{tech}</span>
-                ))}
-              </div>
-              <div className="reading-metrics">
-                {project.highlights[language].map((value) => (
-                  <span key={value}>
-                    <Check size={15} />
-                    {value}
-                  </span>
-                ))}
-              </div>
-              {[
-                [zh ? '我的工作' : 'My contribution', project.role],
-                [
-                  zh ? '如何实现' : 'Implementation',
-                  project.details.implementation,
-                ],
-                [
-                  zh ? '验证与结果' : 'Validation & results',
-                  project.details.result,
-                ],
-              ].map(([title, body]) => (
-                <section key={title as string}>
-                  <h4>{title as string}</h4>
-                  <p>
-                    {localize(body as { zh: string; en: string }, language)}
-                  </p>
-                </section>
-              ))}
-              <FullPageLink
-                className="reading-primary"
-                href={`/projects/${project.slug}`}
-              >
-                {zh ? '阅读完整项目' : 'Read the full project'}
-                <ArrowUpRight size={16} />
-              </FullPageLink>
-            </div>
-          )}
-          {item?.kind === 'publications' && (
-            <div className="room-publications">
-              <small className="reading-kicker">
-                RESEARCH NOTES & MILESTONES
-              </small>
-              <h3>{zh ? '书架上的积累。' : 'Notes from the journey.'}</h3>
-              <h4>{zh ? '合著论文' : 'Coauthored papers'}</h4>
-              {outputs
-                .filter((o) => o.type === 'publication')
-                .map((paper) => (
-                  <article key={paper.id}>
-                    <small>
-                      {paper.year} · {paper.status[language]}
-                    </small>
-                    <h4>{paper.title.en}</h4>
-                    <p>{paper.summary[language]}</p>
-                  </article>
-                ))}
-              <h4>{zh ? '竞赛与荣誉' : 'Competitions & awards'}</h4>
-              <ul>
-                {outputs
-                  .filter((o) => o.type === 'award')
-                  .map((award) => (
-                    <li key={award.id}>
-                      <span>{award.year}</span>
-                      <div>
-                        {award.title[language]}
-                        <small>{award.status[language]}</small>
-                      </div>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          )}
-          {item?.kind === 'contact' && (
-            <div className="room-contact-card">
-              <small className="reading-kicker">NICE TO MEET YOU</small>
-              <h3>
-                {zh ? '曹武康' : 'Wukang Cao'}
-                <span>{zh ? 'Wukang Cao' : '曹武康'}</span>
-              </h3>
-              <p>{profile.bio[language]}</p>
-              <a className="room-card-email" href="mailto:caka152005@163.com">
-                <Mail size={20} />
-                caka152005@163.com
-                <ArrowUpRight size={18} />
-              </a>
-              <div className="room-contact-links">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText('caka152005@163.com');
-                      setCopied('ok');
-                    } catch {
-                      setCopied('failed');
-                    }
-                  }}
-                >
-                  {copied === 'ok'
-                    ? zh
-                      ? '已复制邮箱'
-                      : 'Email copied'
-                    : zh
-                      ? '复制邮箱'
-                      : 'Copy email'}
-                </button>
-                <a href={githubUrl} target="_blank" rel="noreferrer">
-                  <CodeXml size={16} />
-                  GitHub / gitcaka
-                  <ArrowUpRight size={15} />
-                </a>
-              </div>
-              <p className="copy-status" role="status">
-                {copied === 'failed'
-                  ? zh
-                    ? '复制未成功，可以选中上方邮箱复制。'
-                    : 'Copy failed. Select the email above to copy it manually.'
-                  : ''}
-              </p>
-              <div className="card-signature">
-                let’s build something meaningful.
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="reader-bottom">
-          <span>
-            {zh
-              ? '按 Esc 或点击右上角，放回房间'
-              : 'Press Esc or close to return this object to the room'}
-          </span>
-          <span>WUKANG CAO · 2026</span>
-        </div>
-      </dialog>
+      </div>
+    </section>
+  );
+}
+
+export function HomePage() {
+  return (
+    <main className="journal">
+      <Welcome />
+      <SelectedWork />
+      <About />
+      <Contact />
     </main>
   );
 }

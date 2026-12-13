@@ -1,40 +1,29 @@
 'use client';
-
 import { ArrowUp } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-import { LogoMark } from './logo';
 import { useSite } from './site-context';
-import { FullPageLink } from './full-page-link';
 
 export function SiteFooter() {
-  const { language, t } = useSite();
-  const pathname = usePathname();
-  if (pathname === '/') return null;
+  const { language } = useSite();
   return (
-    <footer className="site-footer">
-      <div className="footer-inner">
-        <div className="footer-brand">
-          <LogoMark />
-          <div>
-            <strong>
-              {language === 'zh'
-                ? '曹武康 · Wukang Cao'
-                : 'Wukang Cao · 曹武康'}
-            </strong>
-            <span>{t.footer.line}</span>
-          </div>
-        </div>
-        <div className="footer-meta">
-          <span>{t.footer.truth}</span>
-          <span>© {new Date().getFullYear()} Wukang Cao</span>
-        </div>
-        <FullPageLink
-          href="#top"
-          className="back-top"
-          aria-label={language === 'zh' ? '返回顶部' : 'Back to top'}
+    <footer className="journal-footer">
+      <div className="story-width">
+        <small>© {new Date().getFullYear()} Wukang Cao</small>
+        <button
+          onClick={() => {
+            if (location.hash)
+              history.replaceState(
+                history.state,
+                '',
+                location.pathname + location.search,
+              );
+            window.scrollTo({ top: 0 });
+            document
+              .querySelector<HTMLAnchorElement>('.sign')
+              ?.focus({ preventScroll: true });
+          }}
         >
-          <ArrowUp />
-        </FullPageLink>
+          {language === 'zh' ? '回到顶部' : 'Back to top'} <ArrowUp size={17} />
+        </button>
       </div>
     </footer>
   );
