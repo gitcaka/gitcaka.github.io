@@ -2,7 +2,15 @@
 
 [个人主页](https://gitcaka.github.io/) · [项目集](https://gitcaka.github.io/projects/) · [简历](https://gitcaka.github.io/resume/)
 
-首页是一幅可以点击的重庆像素天台。点测试车、机械臂、显示器和人物可打开介绍，按 Esc 关闭。点击猫可以打招呼。作品、简历、介绍和联系信息也能通过正常导航访问。
+首页是《山城奇遇》的开场。访客可以扮演橘猫，在江边游戏地图里走动、聊天、闯三关。也可直接浏览项目和简历。
+
+## 游戏
+
+- 进入 `/#play`，用方向键或 WASD 移动，靠近场景后按 E 互动。点店铺会自动寻路。手机可以使用方向键、上方三个入口和任务手册。Esc 从关卡回到广场，再按一次返回主页。
+- `/#play-car` 共享视野、及时刹车并等待行人通过。`/#play-arm` 移动吸盘，把包裹放到车上。`/#play-screen` 旋转线路连接摄像头和显示器。三个小游戏均为项目主题的简化演示，项目实测内容在奖励卡片的作品链接中。
+- `/#play-host` 和 `/#play-park` 前往人物和小亭。站内链接、邮件、简历无需通关。各星章在浏览器 `wc-plaza-stars-v1` 中保存，任务手册可重置。未完成的单关回到广场后重新开始。
+- `components/game/world.ts` 维护逻辑地图、交互点、奖励和寻路。`walk.tsx` 负责移动和取景，`sprites.tsx`、`effects.tsx` 绘制角色和烟花，`adventure.tsx` 与 `album.tsx` 负责对话、存档和奖励。关卡和样式分别在 `components/game` 和 `app` 下的 driving、parcel、signal 文件。更换 `public/media/plaza.webp` 后需要检查坐标。
+- 在仓库根目录执行 `node --experimental-strip-types scripts/check-plaza.mjs` 回归检查地图路径。手工验收时分别用键盘和触屏走通三关，核对失败重试、切换语言、刷新续玩、通关烟花、重置记录和退出。
 
 ## 首页动画
 

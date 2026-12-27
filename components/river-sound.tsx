@@ -66,7 +66,7 @@ function makeSound(ctx: AudioContext) {
   };
 }
 
-export function RiverSound() {
+export function useRiverSound() {
   const { language } = useSite();
   const zh = language === 'zh';
   const stop = useRef<null | (() => void)>(null);

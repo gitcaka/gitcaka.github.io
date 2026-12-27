@@ -1,0 +1,78 @@
+.parcel-trial {
+  color: #241b40;
+  background: #fff5dd;
+  text-align: center;
+  padding-bottom: 12px;
+}
+.parcel-trial svg {
+  display: block;
+  width: 100%;
+  border-bottom: 3px solid #241b40;
+}
+.parcel-axis {
+  transition: transform 115ms linear;
+}
+.parcel-trial output {
+  display: block;
+  padding: 10px 2px;
+  font: 400 clamp(16px, 3vw, 19px)/1.22 var(--pixel);
+}
+.parcel-trial .parcel-miss {
+  color: #a13335;
+}
+.parcel-trial .parcel-pad {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: clamp(6px, 2vw, 12px);
+  padding: 0 clamp(10px, 4vw, 26px) 12px;
+}
+.parcel-pad button[type='button'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff5dd;
+  background: #503371;
+  border: 2px solid #241b40;
+  font: 400 clamp(16px, 3.5vw, 20px)/1 var(--pixel);
+  height: 44px;
+  min-width: 0;
+  box-shadow:
+    0 3px #241b40,
+    inset 0 3px #75579a,
+    inset 0 -4px #392452;
+  touch-action: manipulation;
+  user-select: none;
+}
+.parcel-pad button[type='button']:nth-child(2) {
+  color: #241b40;
+  background: #ffcc65;
+  box-shadow:
+    0 3px #241b40,
+    inset 0 3px #fff1a5,
+    inset 0 -4px #f5974f;
+}
+.parcel-pad button[type='button']:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.parcel-pad button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
+}
+.parcel-trial small {
+  display: block;
+  font:
+    13px/1.2 system-ui,
+    sans-serif;
+  color: #5f5377;
+}
+@media (pointer: coarse) {
+  .parcel-trial small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parcel-axis {
+    transition: none;
+  }
+}

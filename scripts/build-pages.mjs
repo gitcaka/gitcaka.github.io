@@ -81,6 +81,8 @@ for (const file of [
   'media/robot.webp',
   'media/carla.webp',
   'media/rooftop.webp',
+  'media/plaza.webp',
+  'media/stream.png',
   'media/chongqing-day.webp',
   'media/chongqing-night.webp',
   'media/chongqing-day-tall.webp',
@@ -96,6 +98,7 @@ for (const file of [
 const homepage = readFileSync(resolve(output, 'index.html'), 'utf8');
 for (const marker of [
   'rooftop.webp',
+  'href="#play"',
   'id="browser-work"',
   'place-car',
   'place-arm',

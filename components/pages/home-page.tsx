@@ -1,16 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
 import { Check, Copy, Play } from 'lucide-react';
 import { portfolioWork, githubUrl } from '@/content/portfolio';
 import { contact } from '@/content/contact';
 import { useSite } from '@/components/site-context';
 import { useScenery } from '@/components/skyline';
-import { RiverSound } from '@/components/river-sound';
+import { useRiverSound } from '@/components/river-sound';
 import { GitHubIcon } from '@/components/sketches';
 import { Postcard } from '@/components/postcard';
 import { FullPageLink } from '@/components/full-page-link';
 import { Pixel } from '@/components/pixels';
+import { Adventure } from '@/components/game/adventure';
+import { places, type Place } from '@/components/game/world';
 import { RooftopTour } from '@/components/rooftop-tour';
 
 const selected = [
@@ -75,69 +77,117 @@ function LocalTime() {
   return <time>{time}</time>;
 }
 
+function trackRoute(listener: () => void) {
+  window.addEventListener('hashchange', listener);
+  window.addEventListener('walk-route', listener);
+  return () => {
+    window.removeEventListener('hashchange', listener);
+    window.removeEventListener('walk-route', listener);
+  };
+}
+function readRoute() {
+  return location.hash;
+}
 function Welcome() {
+  const music = useRiverSound();
   const { playing, control } = useScenery();
+  const route = useSyncExternalStore(trackRoute, readRoute, () => '');
+  const first = places.find((p) => route === '#play-' + p);
+  const game = route === '#play' || first !== undefined;
+  const leave = useCallback(() => {
+    if (location.hash.startsWith('#play'))
+      history.replaceState(
+        history.state,
+        '',
+        location.pathname + location.search,
+      );
+    window.dispatchEvent(new Event('walk-route'));
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>('.start-play')
+        ?.focus({ preventScroll: true }),
+    );
+  }, []);
+  function begin(id: Place | null) {
+    const hash = id ? '#play-' + id : '#play';
+    history.pushState(history.state, '', hash);
+    window.dispatchEvent(new Event('walk-route'));
+  }
   const { language } = useSite();
   const zh = language === 'zh';
   return (
-    <section
-      id="home"
-      className="arrival"
-      data-motion={playing ? 'playing' : 'paused'}
-      aria-labelledby="my-name"
-    >
-      <div className="welcome-copy">
-        <span className="command" lang="en">
-          <span aria-hidden="true">&gt;</span> HELLO, WORLD!
-          <i aria-hidden="true" />
-        </span>
-        <h1 id="my-name">
-          {zh ? '曹武康' : 'Wukang Cao'}
-          <span className="sparkles" aria-hidden="true">
-            <Pixel name="star" />
-            <Pixel name="star" />
+    <>
+      <section
+        id="home"
+        className="arrival"
+        data-motion={playing ? 'playing' : 'paused'}
+        aria-labelledby="my-name"
+      >
+        <div className="welcome-copy">
+          <span className="command" lang="en">
+            <span aria-hidden="true">&gt;</span> HELLO, WORLD!
+            <i aria-hidden="true" />
           </span>
-        </h1>
-        <p>
-          {zh
-            ? '我在重庆读研，做自动驾驶和机器人。'
-            : 'I study robotics and self-driving cars in Chongqing. '}
-          <br />
-          {zh
-            ? '教汽车看路，也教机械臂取快递。'
-            : 'I teach cars to see and robots to pick up parcels.'}
-        </p>
-        <div className="start-links">
-          <a href="#work" className="start-play">
-            <Pixel name="play" />
-            {zh ? '探索作品' : 'Explore work'}
+          <h1 id="my-name">
+            {zh ? '曹武康' : 'Wukang Cao'}
+            <span className="sparkles" aria-hidden="true">
+              <Pixel name="star" />
+              <Pixel name="star" />
+            </span>
+          </h1>
+          <p>
+            {zh
+              ? '我在重庆读研，做自动驾驶和机器人。'
+              : 'I study robotics and self-driving cars in Chongqing. '}
+            <br />
+            {zh
+              ? '化身小橘猫，来我的实验室闯三关。'
+              : 'Play as a little cat on three missions in my lab.'}
+          </p>
+          <div className="start-links">
+            <a
+              href="#play"
+              className="start-play"
+              onClick={(e) => {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                  e.preventDefault();
+                  begin(null);
+                }
+              }}
+            >
+              <Pixel name="play" />
+              {zh ? '开始游戏' : 'Play game'}
+            </a>
+            <FullPageLink href="/resume/" className="start-resume">
+              <Pixel name="document" />
+              {zh ? '查看简历' : 'Résumé'}
+            </FullPageLink>
+          </div>
+        </div>
+        <RooftopTour playing={playing && !game} begin={begin} />
+        <div className="edge-width horizon">
+          <span className="location">
+            <Pixel name="flag" />
+            {zh ? '重庆 · 中国' : 'Chongqing, CN'}
+            <LocalTime />
+          </span>
+          <a
+            href="#work"
+            className="down"
+            aria-label={zh ? '向下浏览作品' : 'Scroll to work'}
+          >
+            <Pixel name="down" />
           </a>
-          <FullPageLink href="/resume/" className="start-resume">
-            <Pixel name="document" />
-            {zh ? '查看简历' : 'Résumé'}
-          </FullPageLink>
+          <div className="scene-controls">
+            {control}
+            {music}
+          </div>
         </div>
-      </div>
-      <RooftopTour playing={playing} />
-      <div className="edge-width horizon">
-        <span className="location">
-          <Pixel name="flag" />
-          {zh ? '重庆 · 中国' : 'Chongqing, CN'}
-          <LocalTime />
-        </span>
-        <a
-          href="#work"
-          className="down"
-          aria-label={zh ? '向下浏览作品' : 'Scroll to work'}
-        >
-          <Pixel name="down" />
-        </a>
-        <div className="scene-controls">
-          {control}
-          <RiverSound />
-        </div>
-      </div>
-    </section>
+      </section>
+      {game && (
+        <Adventure initial={first ?? null} leave={leave} music={music} />
+      )}
+    </>
   );
 }
 
@@ -145,6 +195,20 @@ function WebProjects() {
   const { language } = useSite();
   const zh = language === 'zh';
   const [active, setActive] = useState(0);
+  useEffect(() => {
+    const focusStream = () => {
+      if (location.hash === '#stream-studio') {
+        setActive(portfolioWork.findIndex((item) => item.id === 'stream'));
+        document.getElementById('browser-work')?.scrollIntoView();
+      }
+    };
+    const frame = requestAnimationFrame(focusStream);
+    window.addEventListener('hashchange', focusStream);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', focusStream);
+    };
+  }, []);
   const item = portfolioWork[active];
   return (
     <div className="web-projects" id="browser-work">
