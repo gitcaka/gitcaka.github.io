@@ -13,6 +13,7 @@ import {
 import { portfolioWork, githubUrl } from '@/content/portfolio';
 import { contact } from '@/content/contact';
 import { useSite } from '@/components/site-context';
+import { Skyline, useScenery } from '@/components/skyline';
 import { RiverSound } from '@/components/river-sound';
 import { BrushStroke, Flight, GitHubIcon } from '@/components/sketches';
 
@@ -78,46 +79,18 @@ function LocalTime() {
   return <time>{time}</time>;
 }
 
-function Skyline() {
-  const { theme } = useSite();
-  const [nightReady, setNightReady] = useState(false);
-  const night = theme === 'dark';
-  return (
-    <div className="skyline" aria-hidden="true">
-      <picture>
-        <source
-          media="(max-aspect-ratio: 1/1)"
-          srcSet="/media/chongqing-day-tall.webp"
-        />
-        <img fetchPriority="high" alt="" src="/media/chongqing-day.webp" />
-      </picture>
-      {(night || nightReady) && (
-        <picture
-          className={
-            night && nightReady ? 'night-view visible-sky' : 'night-view'
-          }
-        >
-          <source
-            media="(max-aspect-ratio: 1/1)"
-            srcSet="/media/chongqing-night-tall.webp"
-          />
-          <img
-            alt=""
-            src="/media/chongqing-night.webp"
-            onLoad={() => setNightReady(true)}
-          />
-        </picture>
-      )}
-    </div>
-  );
-}
-
 function Welcome() {
+  const { playing, control } = useScenery();
   const { language } = useSite();
   const zh = language === 'zh';
   return (
-    <section id="home" className="arrival" aria-labelledby="my-name">
-      <Skyline />
+    <section
+      id="home"
+      className="arrival"
+      data-motion={playing ? 'playing' : 'paused'}
+      aria-labelledby="my-name"
+    >
+      <Skyline playing={playing} />
       <div className="greeting">
         <span className="hello">
           Hello, I'm <BrushStroke />
@@ -182,7 +155,10 @@ function Welcome() {
           <span>{zh ? '向下探索' : 'Explore'}</span>
           <ChevronDown size={23} />
         </a>
-        <RiverSound />
+        <div className="scene-controls">
+          {control}
+          <RiverSound />
+        </div>
       </div>
     </section>
   );

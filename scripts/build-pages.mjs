@@ -95,6 +95,8 @@ for (const file of [
 const homepage = readFileSync(resolve(output, 'index.html'), 'utf8');
 for (const marker of [
   'chongqing-day.webp',
+  'class="sky-layer"',
+  '<canvas',
   'id="work"',
   'id="about"',
   'id="contact"',

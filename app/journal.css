@@ -159,7 +159,7 @@ button {
   filter: drop-shadow(0 1px 4px #032858a6);
 }
 .journal-tools button:hover,
-.journal :is(.river-sound, .welcome-icon):hover {
+.journal :is(.motion-switch, .river-sound, .welcome-icon):hover {
   background: rgba(255, 255, 255, 0.2);
 }
 .is-solid .journal-tools button:hover {
@@ -185,7 +185,9 @@ button {
   background: #084fb7;
 }
 .skyline,
+.sky-layer,
 .skyline picture,
+.skyline canvas,
 .skyline img,
 .arrival::after {
   position: absolute;
@@ -197,9 +199,9 @@ button {
 .skyline {
   z-index: -2;
 }
-.skyline img {
+.skyline :is(img, canvas) {
   object-fit: cover;
-  object-position: 66% 48%;
+  object-position: 69% 48%;
 }
 .night-view {
   opacity: 0;
@@ -416,6 +418,16 @@ button {
     transform: translateY(5px);
   }
 }
+.scene-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: end;
+}
+.arrival[data-motion='paused'] :is(.little-flight svg, .down svg) {
+  animation-play-state: paused;
+}
+.journal .motion-switch,
 .journal .river-sound {
   justify-self: end;
   align-self: center;
@@ -429,6 +441,38 @@ button {
   background: #07295142;
   backdrop-filter: blur(8px);
   transition: background 0.25s;
+}
+.journal .motion-switch {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  padding: 0;
+  place-items: center;
+}
+@media (max-width: 510px) {
+  .scene-controls {
+    gap: 7px;
+  }
+  .journal .scene-controls .river-sound {
+    width: 40px;
+    height: 40px;
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+  .horizon {
+    grid-template-columns: 1fr 38px 1fr;
+  }
+  .horizon .location {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 390px) {
+  :lang(en) .horizon .location time {
+    display: none;
+  }
 }
 .river-sound span {
   display: flex;
@@ -714,8 +758,8 @@ button {
   .arrival {
     min-height: 560px;
   }
-  .skyline img {
-    object-position: 60% 94%;
+  .skyline :is(img, canvas) {
+    object-position: 87% 94%;
   }
   .arrival::after,
   .dark .arrival::after {
@@ -1035,7 +1079,7 @@ button {
   }
 }
 @media (min-aspect-ratio: 22/10) {
-  .skyline img {
+  .skyline :is(img, canvas) {
     object-position: 50% 50%;
   }
   .arrival {
@@ -1070,8 +1114,8 @@ button {
   font-weight: 650;
 }
 @media (aspect-ratio > 1/1) and (max-aspect-ratio: 13/10) {
-  .skyline img {
-    object-position: 72% 48%;
+  .skyline :is(img, canvas) {
+    object-position: 74% 48%;
   }
   .greeting {
     left: 6.8%;
