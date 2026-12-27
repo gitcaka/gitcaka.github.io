@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import './portfolio.css';
-import '@fontsource/caveat/latin-600.css';
+import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/fusion-pixel-12px-proportional-sc/400.css';
 import './journal.css';
 import './archive.css';
+import './rooftop.css';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { SiteProviders } from '@/components/site-context';

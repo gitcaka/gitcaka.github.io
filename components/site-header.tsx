@@ -4,7 +4,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useSite } from './site-context';
-import { BrushStroke, PlaneMark } from './sketches';
+import { Pixel } from './pixels';
+import { GitHubIcon } from './sketches';
+import { githubUrl } from '@/content/portfolio';
 
 const sections = [
   { id: 'home', zh: '首页', en: 'Home' },
@@ -81,8 +83,8 @@ export function SiteHeader() {
   }, [open]);
   const themeLabel = night
     ? zh
-      ? '切换到白天'
-      : 'Switch to day'
+      ? '切换到黄昏'
+      : 'Switch to sunset'
     : zh
       ? '切换到夜晚'
       : 'Switch to night';
@@ -109,8 +111,10 @@ export function SiteHeader() {
           onClick={() => setOpen(false)}
           aria-label={zh ? '曹武康的主页' : 'Wukang Cao home'}
         >
-          <PlaneMark />
-          Wukang Cao
+          <Pixel name="face" />
+          <span>
+            WUKANG<span className="dot">.</span>CAO
+          </span>
         </a>
         <nav
           id="main-nav"
@@ -124,12 +128,22 @@ export function SiteHeader() {
               onClick={() => setOpen(false)}
               aria-current={selected === item.id ? 'location' : undefined}
             >
+              <Pixel name="play" />
               {item[language]}
-              <BrushStroke />
             </a>
           ))}
         </nav>
         <div className="journal-tools">
+          <a
+            aria-label="GitHub"
+            className="header-github"
+            target="_blank"
+            rel="noreferrer"
+            href={githubUrl}
+          >
+            <GitHubIcon size={22} />
+          </a>
+          <span aria-hidden="true" />
           <button
             lang={zh ? 'en' : 'zh-CN'}
             aria-label={zh ? 'Switch to English' : '切换到中文'}
@@ -137,7 +151,6 @@ export function SiteHeader() {
           >
             {zh ? 'EN' : '中文'}
           </button>
-          <span aria-hidden="true" />
           <button
             onClick={cycleTheme}
             aria-label={themeLabel}

@@ -1,21 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  Check,
-  ChevronDown,
-  Copy,
-  FileText,
-  Mail,
-  MapPin,
-  Play,
-} from 'lucide-react';
+import { Check, Copy, Play } from 'lucide-react';
 import { portfolioWork, githubUrl } from '@/content/portfolio';
 import { contact } from '@/content/contact';
 import { useSite } from '@/components/site-context';
-import { Skyline, useScenery } from '@/components/skyline';
+import { useScenery } from '@/components/skyline';
 import { RiverSound } from '@/components/river-sound';
-import { BrushStroke, Flight, GitHubIcon } from '@/components/sketches';
+import { GitHubIcon } from '@/components/sketches';
+import { Postcard } from '@/components/postcard';
+import { FullPageLink } from '@/components/full-page-link';
+import { Pixel } from '@/components/pixels';
+import { RooftopTour } from '@/components/rooftop-tour';
 
 const selected = [
   {
@@ -90,61 +86,43 @@ function Welcome() {
       data-motion={playing ? 'playing' : 'paused'}
       aria-labelledby="my-name"
     >
-      <Skyline playing={playing} />
-      <div className="greeting">
-        <span className="hello">
-          Hello, I'm <BrushStroke />
+      <div className="welcome-copy">
+        <span className="command" lang="en">
+          <span aria-hidden="true">&gt;</span> HELLO, WORLD!
+          <i aria-hidden="true" />
         </span>
         <h1 id="my-name">
           {zh ? '曹武康' : 'Wukang Cao'}
-          <svg
-            viewBox="0 0 52 48"
-            aria-hidden="true"
-            className="sun-strokes"
-            fill="currentColor"
-          >
-            <path d="M3 24Q3 14 9 3Q14 -1 15 5L7 25Q3 30 3 24ZM16 30Q25 16 37 12Q45 11 40 17L20 34Q14 37 16 30ZM25 41Q40 35 49 38Q54 43 47 44L26 46Q21 45 25 41Z" />
-          </svg>
-          <Flight />
+          <span className="sparkles" aria-hidden="true">
+            <Pixel name="star" />
+            <Pixel name="star" />
+          </span>
         </h1>
         <p>
           {zh
-            ? '在重庆读研，探索自动驾驶与机器人。'
-            : 'I study robotics and self-driving cars'}
+            ? '我在重庆读研，做自动驾驶和机器人。'
+            : 'I study robotics and self-driving cars in Chongqing. '}
           <br />
           {zh
-            ? '也喜欢写代码，做些有趣的小东西。'
-            : 'in Chongqing. I also make web apps.'}
+            ? '教汽车看路，也教机械臂取快递。'
+            : 'I teach cars to see and robots to pick up parcels.'}
         </p>
-        <div className="welcome-links">
-          <a className="paper-link" href="/resume/">
-            <FileText size={19} />
+        <div className="start-links">
+          <a href="#work" className="start-play">
+            <Pixel name="play" />
+            {zh ? '探索作品' : 'Explore work'}
+          </a>
+          <FullPageLink href="/resume/" className="start-resume">
+            <Pixel name="document" />
             {zh ? '查看简历' : 'Résumé'}
-          </a>
-          <a
-            className="welcome-icon"
-            href={githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub"
-            title="GitHub"
-          >
-            <GitHubIcon size={26} />
-          </a>
-          <a
-            className="welcome-icon"
-            aria-label={zh ? '发邮件' : 'Email me'}
-            title={contact.email}
-            href={'mailto:' + contact.email}
-          >
-            <Mail size={27} strokeWidth={1.9} />
-          </a>
+          </FullPageLink>
         </div>
       </div>
+      <RooftopTour playing={playing} />
       <div className="edge-width horizon">
         <span className="location">
-          <MapPin size={17} strokeWidth={2} />
-          {zh ? '中国 · 重庆' : 'Chongqing, CN'}
+          <Pixel name="flag" />
+          {zh ? '重庆 · 中国' : 'Chongqing, CN'}
           <LocalTime />
         </span>
         <a
@@ -152,8 +130,7 @@ function Welcome() {
           className="down"
           aria-label={zh ? '向下浏览作品' : 'Scroll to work'}
         >
-          <span>{zh ? '向下探索' : 'Explore'}</span>
-          <ChevronDown size={23} />
+          <Pixel name="down" />
         </a>
         <div className="scene-controls">
           {control}
@@ -170,7 +147,7 @@ function WebProjects() {
   const [active, setActive] = useState(0);
   const item = portfolioWork[active];
   return (
-    <div className="web-projects">
+    <div className="web-projects" id="browser-work">
       <div>
         <h3>{zh ? '网页作品' : 'Built for the browser'}</h3>
         <ul>
@@ -195,12 +172,14 @@ function WebProjects() {
           rel="noreferrer"
           aria-label={(zh ? '打开演示 ' : 'Open demo ') + item.title[language]}
         >
-          <img
-            className="web-screen"
-            loading="lazy"
-            src={item.image}
-            alt={item.title[language]}
-          />
+          <picture>
+            <img
+              className="web-screen"
+              loading="lazy"
+              src={item.image}
+              alt={item.title[language]}
+            />
+          </picture>
         </a>
         <p>{item.description[language]}</p>
         <div className="ink-links">
@@ -227,24 +206,24 @@ function SelectedWork() {
   const zh = language === 'zh';
   return (
     <section id="work" className="story-width field-work">
+      <span className="chapter">01 / PROJECTS</span>
       <div className="section-top">
-        <h2>
-          {zh ? '精选作品' : 'Selected work'}
-          <BrushStroke />
-        </h2>
-        <a className="ink-link" href="/projects/">
+        <h2>{zh ? '精选作品' : 'Selected work'}</h2>
+        <FullPageLink className="ink-link" href="/projects/">
           {zh ? '全部项目' : 'All projects'}
-        </a>
+        </FullPageLink>
       </div>
       <div className="gallery">
         {selected.map((item) => (
           <a href={'/projects/' + item.slug + '/'} key={item.image}>
             <div className={'project-view view-' + item.image}>
-              <img
-                loading="lazy"
-                src={'/media/' + item.image + '.webp'}
-                alt={item.alt[language]}
-              />
+              <picture>
+                <img
+                  loading="lazy"
+                  src={'/media/' + item.image + '.webp'}
+                  alt={item.alt[language]}
+                />
+              </picture>
             </div>
             <span>{item.label[language]}</span>
             <h3>{item.title[language]}</h3>
@@ -262,10 +241,11 @@ function About() {
   const zh = language === 'zh';
   return (
     <section id="about" className="story-width bio-spread">
-      <h2>
-        {zh ? '关于我' : 'About me'}
-        <BrushStroke />
-      </h2>
+      <div>
+        <span className="chapter">02 / ABOUT</span>
+        <h2>{zh ? '关于我' : 'About me'}</h2>
+        <Postcard />
+      </div>
       <div>
         <p>
           {zh
@@ -283,8 +263,12 @@ function About() {
             : 'To find out, I replay the same stretch of road in simulation and compare the two recordings. Away from the simulator, I work with cameras and robot arms, and build web apps to make sense of the results.'}
         </p>
         <div className="ink-links">
-          <a href="/resume/">{zh ? '个人简历' : 'Résumé'}</a>
-          <a href="/outputs/">{zh ? '论文与奖项' : 'Papers and awards'}</a>
+          <FullPageLink href="/resume/">
+            {zh ? '个人简历' : 'Résumé'}
+          </FullPageLink>
+          <FullPageLink href="/outputs/">
+            {zh ? '论文与奖项' : 'Papers and awards'}
+          </FullPageLink>
         </div>
       </div>
     </section>
@@ -311,9 +295,10 @@ function Contact() {
   return (
     <section id="contact" className="farewell">
       <div className="story-width">
+        <span className="chapter">03 / CONTACT</span>
         <h2>
           {zh ? '来聊聊吧' : 'Get in touch'}
-          <Flight />
+          <Pixel name="heart" />
         </h2>
         <p>
           {zh
@@ -338,7 +323,7 @@ function Contact() {
             <GitHubIcon />
           </a>
         </div>
-        <div className="copy-result" role="status">
+        <output className="copy-result">
           {copy === 'done'
             ? zh
               ? '邮箱地址已复制'
@@ -348,7 +333,7 @@ function Contact() {
                 ? '请选中邮箱地址手动复制'
                 : 'Select the address to copy it manually'
               : ''}
-        </div>
+        </output>
       </div>
     </section>
   );
