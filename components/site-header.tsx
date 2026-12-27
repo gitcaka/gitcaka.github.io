@@ -4,7 +4,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useSite } from './site-context';
-import { Pixel } from './pixels';
 import { GitHubIcon } from './sketches';
 import { githubUrl } from '@/content/portfolio';
 
@@ -83,8 +82,8 @@ export function SiteHeader() {
   }, [open]);
   const themeLabel = night
     ? zh
-      ? '切换到黄昏'
-      : 'Switch to sunset'
+      ? '切换到白天'
+      : 'Switch to daylight'
     : zh
       ? '切换到夜晚'
       : 'Switch to night';
@@ -111,10 +110,10 @@ export function SiteHeader() {
           onClick={() => setOpen(false)}
           aria-label={zh ? '曹武康的主页' : 'Wukang Cao home'}
         >
-          <Pixel name="face" />
-          <span>
-            WUKANG<span className="dot">.</span>CAO
-          </span>
+          <picture>
+            <img src="/favicon.svg" width={43} height={43} alt="" />
+          </picture>
+          <span>Wukang Cao</span>
         </a>
         <nav
           id="main-nav"
@@ -128,7 +127,6 @@ export function SiteHeader() {
               onClick={() => setOpen(false)}
               aria-current={selected === item.id ? 'location' : undefined}
             >
-              <Pixel name="play" />
               {item[language]}
             </a>
           ))}

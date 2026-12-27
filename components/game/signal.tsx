@@ -55,56 +55,236 @@ const ports = [
 ];
 function Wire({ tile }: { tile: number }) {
   const [[, x, y], [, a, b]] = ports.filter(([port]) => port & tile);
-  const d = 'M' + x + ' ' + y + 'L16 16L' + a + ' ' + b;
+  const d = `M${x} ${y} Q16 16 ${a} ${b}`;
   return (
-    <svg viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
-      <path d="M3 2h2v2H3zM27 28h2v2h-2z" fill="#8278a0" />
-      <path d={d} stroke="#151232" strokeWidth="9" fill="none" />
-      <path d={d} stroke="currentColor" strokeWidth="5" fill="none" />
-      <path
-        className="signal-glint"
-        d={d}
-        stroke="#effff8"
-        strokeWidth="2"
-        strokeDasharray="3 7"
-        fill="none"
-      />
-      <path d="M11 11h10v10H11z" fill="#171335" />
-      <path d="M13 13h6v6h-6z" fill="currentColor" />
-      <path d="M14 14h3v2h-3z" fill="#ffffff99" />
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <g fill="none">
+        <path
+          d={d}
+          stroke="#102e46"
+          strokeWidth="10"
+          transform="translate(0 1)"
+        />
+        <path d={d} stroke="#153654" strokeWidth="9.5" />
+        <path d={d} stroke="currentColor" strokeWidth="7" />
+        <path
+          d={d}
+          stroke="#ffffff"
+          opacity=".35"
+          strokeWidth="2.5"
+          transform="translate(-.7 -.8)"
+        />
+        <path
+          className="signal-glint"
+          d={d}
+          stroke="#effff8"
+          strokeWidth="2.5"
+          strokeDasharray="2 10"
+          strokeLinecap="round"
+        />
+      </g>
+      {[
+        [x, y],
+        [a, b],
+      ].map(([px, py]) => (
+        <g
+          key={px + '-' + py}
+          transform={`translate(${px} ${py}) rotate(${(Math.atan2(16 - py, 16 - px) * 180) / Math.PI})`}
+        >
+          <rect y="-5" width="4" height="10" rx=".9" fill="#17374d" />
+          <rect
+            x=".25"
+            y="-4.5"
+            width="3.1"
+            height="9"
+            rx=".6"
+            fill="currentColor"
+          />
+          <rect
+            x=".25"
+            y="-4"
+            width="3.1"
+            height="2.2"
+            rx=".5"
+            fill="white"
+            opacity=".53"
+          />
+          <path
+            d="M.25 3H3.4"
+            stroke="#17374d"
+            opacity=".48"
+            strokeWidth="1.5"
+          />
+        </g>
+      ))}
+      <circle cx="5" cy="5" r="1.35" fill="#16374e" />
+      <circle cx="4.9" cy="4.7" r=".92" fill="#d5f6ff" opacity=".65" />
+      <circle cx="27" cy="27" r="1.35" fill="#16374e" />
+      <circle cx="26.9" cy="26.7" r=".92" fill="#d5f6ff" opacity=".65" />
     </svg>
   );
 }
 
 function Camera() {
   return (
-    <svg viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
-      <path fill="#76699a" d="M9 20h4v6h6v3H4v-3h5z" />
-      <path fill="#1b132d" d="M1 8h18v3h4V8h5v16h-5v-3h-4v3H1z" />
-      <path fill="#ba714c" d="M2 10h16v12H2z" />
-      <path fill="#ffcc65" d="M2 9h16v10H2zM18 13h6v6h-6z" />
-      <path fill="#fff5dd" d="M2 9h16v2H2zM5 13h7v2H5z" />
-      <path fill="#91ffde" d="M24 10h3v12h-3z" />
-      <path fill="#dd4f53" d="M13 16h3v2h-3z" />
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="signal-body" x2=".15" y2="1">
+          <stop stopColor="#ffe597" />
+          <stop offset=".35" stopColor="#ffb959" />
+          <stop offset=".8" stopColor="#ff802f" />
+          <stop offset="1" stopColor="#ce5521" />
+        </linearGradient>
+        <linearGradient id="signal-lens" x2="0" y2="1">
+          <stop stopColor="#87b1ca" />
+          <stop offset=".5" stopColor="#385f7f" />
+          <stop offset="1" stopColor="#14354d" />
+        </linearGradient>
+      </defs>
+      <ellipse
+        cx="12"
+        cy="28.2"
+        rx="10"
+        ry="1.4"
+        fill="#163a53"
+        opacity=".25"
+      />
+      <rect
+        x="10"
+        y="19"
+        width="4"
+        height="8"
+        rx="1"
+        fill="url(#signal-lens)"
+      />
+      <rect
+        x="5"
+        y="25.5"
+        width="14"
+        height="3"
+        rx="1.5"
+        fill="url(#signal-lens)"
+      />
+      <rect
+        x="15"
+        y="10.5"
+        width="11"
+        height="11"
+        rx="2"
+        fill="url(#signal-lens)"
+      />
+      <path d="M19 12H25" stroke="#deedeb" strokeLinecap="round" />
+      <rect
+        x="1.5"
+        y="7.8"
+        width="19"
+        height="15.2"
+        rx="4.5"
+        fill="url(#signal-body)"
+        stroke="#da6b23"
+        strokeWidth=".5"
+      />
+      <path
+        d="M4 10Q5 9 7 9H16"
+        stroke="#fff3c9"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <rect x="4" y="12" width="10" height="3.5" rx="1.75" fill="#914722" />
+      <path
+        d="M6 13.75H10"
+        stroke="#92ffe2"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <circle cx="16.5" cy="18.6" r="1.8" fill="#e6461d" />
+      <circle cx="16" cy="18.1" r=".75" fill="#fff5d5" />
+      <rect
+        x="22"
+        y="8"
+        width="6"
+        height="16"
+        rx="2"
+        fill="url(#signal-lens)"
+      />
+      <ellipse cx="27.5" cy="16" rx="2" ry="7" fill="#123047" />
+      <ellipse cx="27.8" cy="16" rx="1.4" ry="5" fill="currentColor" />
+      <ellipse cx="28" cy="14" rx=".7" ry="2.7" fill="white" />
     </svg>
   );
 }
 
 function Monitor({ online }: { online: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
-      <path fill="#837298" d="M14 22h5v4h6v2H8v-2h6zM4 7h26v17H4z" />
-      <path fill="#ffedb7" d="M4 6h26v16H4z" />
-      <path fill="#221945" d="M6 8h22v12H6z" />
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="signal-shell" x2=".1" y2="1">
+          <stop stopColor="#fcffff" />
+          <stop offset=".6" stopColor="#e6f5fa" />
+          <stop offset="1" stopColor="#a6c0d1" />
+        </linearGradient>
+        <linearGradient id="signal-display" x2=".4" y2="1">
+          <stop stopColor="#386a89" />
+          <stop offset="1" stopColor="#102d42" />
+        </linearGradient>
+      </defs>
+      <ellipse
+        cx="16.5"
+        cy="28.2"
+        rx="10"
+        ry="1.4"
+        fill="#163a53"
+        opacity=".25"
+      />
+      <rect x="14" y="21" width="5" height="6" rx="1" fill="#376581" />
+      <rect
+        x="8"
+        y="26"
+        width="17"
+        height="2.7"
+        rx="1.35"
+        fill="url(#signal-shell)"
+      />
+      <rect
+        x="2.5"
+        y="5"
+        width="28"
+        height="19.5"
+        rx="3.5"
+        fill="url(#signal-shell)"
+        stroke="#7f9fb4"
+        strokeWidth=".55"
+      />
+      <rect
+        x="4.6"
+        y="7"
+        width="23.8"
+        height="14.5"
+        rx="2.4"
+        fill={online ? '#72efd8' : 'url(#signal-display)'}
+      />
       {online ? (
         <>
-          <path fill="#75f1d6" d="M6 8h22v12H6z" />
-          <path fill="#235276" d="M6 15h4v-3h5v4h3v-2h5v-3h3v5h2v4H6z" />
-          <path fill="#ffd777" d="M19 9h3v3h-3z" />
+          <circle cx="21" cy="11" r="2.5" fill="#fff295" />
+          <path
+            fill="#237c92"
+            d="M5 17Q11 10 17 16T28 15V19Q28 21 26 21H7Q5 21 5 19Z"
+          />
+          <path
+            fill="#205172"
+            d="M5 19Q12 21 19 17T28 17V19Q28 21 26 21H7Q5 21 5 19Z"
+          />
         </>
       ) : (
-        <path fill="#ff8b90" d="M13 13h8v2h-8z" />
+        <path
+          stroke="#ffac78"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          d="M13 14h7"
+        />
       )}
+      <path fill="#ffffff" opacity=".17" d="M7 8H21L6 15V9Q6 8 7 8" />
+      <circle cx="26" cy="22.9" r=".85" fill={online ? '#11ae90' : '#fa7836'} />
     </svg>
   );
 }

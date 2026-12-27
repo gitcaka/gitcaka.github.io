@@ -9,7 +9,7 @@ import {
   Star,
   Trophy,
 } from 'lucide-react';
-import { Pixel } from '../pixels';
+import { Mark } from '../marks';
 import { Cat } from './sprites';
 import {
   landmarks,
@@ -121,8 +121,8 @@ export function Album({
       <div className="story-scene">
         <p>
           {zh
-            ? '你是天台上的橘猫。汽车、机械臂、电脑各藏着一枚星章，拿齐三枚就能看一场烟花。'
-            : 'You’re the rooftop cat. Find one star at the car, one at the robot arm and one at the computer. Collect all three to see the fireworks.'}
+            ? '你是江边的小橘猫。汽车、机械臂、电脑各藏着一枚星章，拿齐三枚就能看一场烟花。'
+            : 'You’re the riverside cat. Find one star at the car, one at the robot arm and one at the computer. Collect all three to see the fireworks.'}
         </p>
         <p>
           {zh
@@ -182,9 +182,9 @@ export function Album({
   return (
     <div className="story-scene ending">
       <div className="end-banner">
-        <Pixel name="star" />
+        <Mark name="star" />
         <Cat hat />
-        <Pixel name="star" />
+        <Mark name="star" />
       </div>
       <h3>{zh ? '山城探险家' : 'Chongqing explorer'}</h3>
       <p>
@@ -216,19 +216,19 @@ function Conversation({
         '嗨，小橘！我是曹武康。你找到我的江边实验室了。今天想听点什么？',
         '我学的是交通。大车挡住路口时，隔壁车道的车可能看得更清楚。我想知道，两辆车互相提醒，能不能早一点发现危险？',
         '在模拟器里，我反复回放同一个路口。走出模拟器，我给小车装相机、调机械臂，还写网页来检查实验结果。',
-        '我喜欢把一个小问题做成能动手试的东西。你现在走的这条像素街，就是我给自己的主页写的小游戏。',
+        '我喜欢把一个小问题做成能动手试的东西。你现在走的这座小广场，就是我给自己的主页写的小游戏。',
       ]
     : [
         'Hey, little cat! I’m Wukang Cao. Welcome to my riverside lab. What would you like to know?',
         'I study transport. When a truck blocks my view, the car in the next lane may see more. Could two cars warn each other sooner?',
         'I replay the same junction in simulation, fit cameras to robots, tune grippers and build web tools for reviewing experiments.',
-        'I like to turn questions into things you can try. That’s how this pixel street became my homepage.',
+        'I like to turn questions into things you can try. That’s how this little plaza became my homepage.',
       ];
   const next = challenges.find((id) => !progress.includes(id));
   return (
     <div className="story-scene chat">
       <div className="host-line">
-        <Pixel name="face" />
+        <Mark name="face" />
         <p aria-live="polite">{messages[branch]}</p>
       </div>
       <div className="topic-options">
@@ -236,12 +236,12 @@ function Conversation({
           ? [
               '为什么研究自动驾驶？',
               '平时在实验室做什么？',
-              '这条街是怎么来的？',
+              '这个广场是怎么来的？',
             ]
           : [
               'Why self-driving cars?',
               'What do you do in the lab?',
-              'Why this street?',
+              'Why this plaza?',
             ]
         ).map((q, i) => (
           <button
@@ -249,7 +249,7 @@ function Conversation({
             aria-pressed={branch === i + 1}
             onClick={() => setBranch(i + 1)}
           >
-            <Pixel name="play" />
+            <Mark name="play" />
             {q}
           </button>
         ))}

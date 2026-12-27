@@ -1,22 +1,24 @@
 :root {
-  --paper: #fff9ef;
-  --ink: #241d40;
-  --muted-ink: #554e67;
-  --blue: #75439b;
-  --rule: #d3c6ce;
-  --wash: #fae6df;
+  --paper: #fffaf2;
+  --ink: #153654;
+  --muted-ink: #475f74;
+  --blue: #0a7283;
+  --rule: #d7e0df;
+  --wash: #eef4ee;
   --marker: #ffda6d;
-  --pixel: 'Fusion Pixel 12px Proportional SC', monospace;
-  --arcade: 'Press Start 2P', monospace;
+  --sans: 'Nunito Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --display:
+    'Nunito Variable', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
   --bar-height: 74px;
 }
 :root.dark {
-  --paper: #15112e;
-  --ink: #eef5ff;
-  --muted-ink: #afc1d4;
-  --blue: #ffca7a;
-  --rule: #2b3e53;
-  --wash: #211a3d;
+  --paper: #0c2037;
+  --ink: #fff9ec;
+  --muted-ink: #b8cbdc;
+  --blue: #ffbd75;
+  --rule: #2b455c;
+  --wash: #163451;
 }
 :root,
 :root.dark {
@@ -35,7 +37,7 @@ button {
 .journal,
 .journal-header,
 .journal-footer {
-  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--sans);
 }
 .journal button,
 .journal-header button,
@@ -56,12 +58,11 @@ button {
   position: sticky;
   top: 0;
   z-index: 20;
-  color: #fff;
+  color: var(--ink);
   transition:
     background 0.3s,
     color 0.3s,
     box-shadow 0.3s;
-  text-shadow: 0 2px 0 #221038;
 }
 .journal-header.on-home {
   position: fixed;
@@ -232,7 +233,7 @@ button {
 .project-view,
 .browser-shot {
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 20px;
   background: var(--wash);
   display: block;
 }

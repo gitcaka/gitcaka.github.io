@@ -2,22 +2,22 @@
 
 [个人主页](https://gitcaka.github.io/) · [项目集](https://gitcaka.github.io/projects/) · [简历](https://gitcaka.github.io/resume/)
 
-首页是《山城奇遇》的开场。访客可以扮演橘猫，在江边游戏地图里走动、聊天、闯三关。也可直接浏览项目和简历。
+《山城奇遇》从长江索道出发。点击车厢里的我可以聊天，点小橘可以摸摸它。访客可以扮演橘猫，在江边游戏地图里走动、聊天、闯三关。也可直接浏览项目和简历。
 
 ## 游戏
 
 - 进入 `/#play`，用方向键或 WASD 移动，靠近场景后按 E 互动。点店铺会自动寻路。手机可以使用方向键、上方三个入口和任务手册。Esc 从关卡回到广场，再按一次返回主页。
 - `/#play-car` 共享视野、及时刹车并等待行人通过。`/#play-arm` 移动吸盘，把包裹放到车上。`/#play-screen` 旋转线路连接摄像头和显示器。三个小游戏均为项目主题的简化演示，项目实测内容在奖励卡片的作品链接中。
 - `/#play-host` 和 `/#play-park` 前往人物和小亭。站内链接、邮件、简历无需通关。各星章在浏览器 `wc-plaza-stars-v1` 中保存，任务手册可重置。未完成的单关回到广场后重新开始。
-- `components/game/world.ts` 维护逻辑地图、交互点、奖励和寻路。`walk.tsx` 负责移动和取景，`sprites.tsx`、`effects.tsx` 绘制角色和烟花，`adventure.tsx` 与 `album.tsx` 负责对话、存档和奖励。关卡和样式分别在 `components/game` 和 `app` 下的 driving、parcel、signal 文件。更换 `public/media/plaza.webp` 后需要检查坐标。
+- `components/game/world.ts` 维护逻辑地图、交互点、奖励和寻路。`walk.tsx` 负责移动和取景，`sprites.tsx`、`effects.tsx` 绘制角色和烟花，`adventure.tsx` 与 `album.tsx` 负责对话、存档和奖励。关卡和样式分别在 `components/game` 和 `app` 下的 driving、parcel、signal 文件。更换 `public/media/riverside.webp` 和 `riverside-night.webp` 后需要检查坐标。
 - 在仓库根目录执行 `node --experimental-strip-types scripts/check-plaza.mjs` 回归检查地图路径。手工验收时分别用键盘和触屏走通三关，核对失败重试、切换语言、刷新续玩、通关烟花、重置记录和退出。
 
 ## 首页动画
 
-- `public/media/rooftop.webp` 是天台原画，逻辑坐标为 1672 × 941。`components/rooftop-tour.tsx` 提供中英文介绍与跳转。`app/rooftop.css` 负责响应式构图、按钮位置和弹窗。
-- `components/skyline.tsx` 负责切换黄昏和夜间色调、动画时钟和播放控制。`lib/rooftop` 按坐标绘制缆车、轮船、水面、人物细节和流星。更新插画后需同步调整交互区域与动画坐标。
+- 开场和广场均为预渲染的微缩场景。索道横版 `public/media/skyride.webp` 与江边广场使用 1672 × 941 坐标。手机竖版 `skyride-tall.webp` 使用 941 × 1672 坐标，在宽高比 ≤ 17:20 时启用。各图有独立的 `-night.webp` 夜景。日夜两个版本的交互位置需对齐。
+- `components/skyride.tsx` 提供中英文介绍与互动。`app/skyride.css` 维护响应式布局和触摸区域。`components/skyline.tsx` 负责选择光景、动画时钟和播放控制。`lib/river-sky.ts` 在画面上绘制飞鸟、小船、江面高光和流星。换图后需同步调整交互区域与动画坐标。
 - “关于我”中的明信片使用独立的重庆日夜插画，由 `components/postcard.tsx` 和 `lib/skyline` 驱动。打开明信片后才会启动动画。
-- 背景动画开关会保存在浏览器的 `wc-scenery` 中。默认跟随系统减少动态效果设置，切到后台或天台离开视口时暂停绘制。音乐由 Web Audio 合成，需要点击后才会播放。
+- 背景动画开关会保存在浏览器的 `wc-scenery` 中。默认跟随系统减少动态效果设置，切到后台或索道离开视口时暂停绘制。音乐由 Web Audio 合成，需要点击后才会播放。
 
 ## 本地运行
 

@@ -27,7 +27,7 @@ import {
 import { useSite } from '../site-context';
 import { useScenery } from '../skyline';
 import { FullPageLink } from '../full-page-link';
-import { Pixel } from '../pixels';
+import { Mark } from '../marks';
 import { Cat, Host, type Heading } from './sprites';
 import { useWalk } from './walk';
 import { Album, Reward, type Panel } from './album';
@@ -298,7 +298,11 @@ export function Adventure({
             <picture>
               <img
                 className="street"
-                src="/media/plaza.webp"
+                src={
+                  theme === 'dark'
+                    ? '/media/riverside-night.webp'
+                    : '/media/riverside.webp'
+                }
                 width={width}
                 height={height}
                 alt=""
@@ -350,11 +354,11 @@ export function Adventure({
                     {done ? (
                       <Check size={16} strokeWidth={3} />
                     ) : id === 'park' ? (
-                      <Pixel name="heart" />
+                      <Mark name="heart" />
                     ) : id === 'host' ? (
-                      <Pixel name="bubble" />
+                      <Mark name="bubble" />
                     ) : (
-                      <Pixel name="star" />
+                      <Mark name="star" />
                     )}
                     {place.label[l]}
                   </span>
@@ -400,7 +404,7 @@ export function Adventure({
             <span className="game-stars">
               {challenges.map((id) => (
                 <span className={stars.includes(id) ? 'got' : ''} key={id}>
-                  <Pixel name="star" />
+                  <Mark name="star" />
                 </span>
               ))}
             </span>
@@ -461,7 +465,7 @@ export function Adventure({
             <button className="engage" onClick={walk.interact}>
               <kbd>E</kbd>
               {landmarks[near].label[l]}
-              <Pixel name="play" />
+              <Mark name="play" />
             </button>
           ) : (
             <div className="move-tip" aria-live="polite">

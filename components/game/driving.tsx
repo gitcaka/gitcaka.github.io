@@ -18,11 +18,16 @@ type Stage =
 function Tree({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <path fill="#291d43" d="M-8 2h18v4h-3v3H-5V6h-3z" />
-      <path fill="#195368" d="M-8-4h3v-4h10v3h3v9H4v3h-9V4h-3z" />
-      <path fill="#2a8b83" d="M-8-4h3v-4h10v3h1v4H2v4h-7V1h-3z" />
-      <path fill="#81bc84" d="M-8-4h3v-4h8v2h-5v3h-3v3h-3z" />
-      <path fill="#cde58e" d="M0-3h2v2H0zM-4 1h2v2h-2z" />
+      <ellipse cx="4" cy="5" rx="11" ry="6" fill="#27515e" opacity=".22" />
+      <circle r="10" fill="url(#drive-foliage)" />
+      <circle cx="5" cy="1" r="5.8" fill="url(#drive-foliage)" />
+      <circle cx="-2" cy="-3" r="6.6" fill="url(#drive-foliage)" />
+      <path
+        d="M-6-5q1-2 3-2M3 0l1-1"
+        stroke="#f9ff9b"
+        strokeLinecap="round"
+        opacity=".85"
+      />
     </g>
   );
 }
@@ -34,24 +39,70 @@ function Coupe({
   peer?: boolean;
   stopped?: boolean;
 }) {
-  const paint = peer ? '#45e1d7' : '#fff4dd';
-  const low = peer ? '#25899b' : '#aaa1c6';
+  const paint = peer ? 'url(#drive-blue)' : 'url(#drive-ivory)';
   return (
-    <g transform={peer ? 'rotate(180)' : undefined}>
-      <path
-        fill="#191431"
-        d="M-17-7h2v-3h5v1H9v-1h5v3h3V9h-4v2H8v-1H-9v1h-6V9h-2z"
+    <g>
+      <rect
+        x="-15"
+        y="-6"
+        width="34"
+        height="17"
+        rx="6"
+        fill="#173447"
+        opacity=".5"
       />
-      <path fill={low} d="M-16-6h2v-2h27v2h3V6h-3v2h-27V6h-2z" />
-      <path fill={paint} d="M-16-5h2v-2h26v2h4v9h-4v2h-26V4h-2z" />
-      <path fill="#2d2850" d="M-11-5h18v2h2v6H7v2h-18z" />
-      <path fill="#5c659f" d="M5-4h2v2h1v4H6V0H5zM-10-4h2v7h-2z" />
-      <path fill={paint} d="M-6-4h10v8H-6zM4-9h2v3H4zM4 6h2v3H4z" />
-      <path fill="#38365f" d="M-3-2h4v4h-4z" />
-      <path fill="#73eeff" d="M-2-2h2v3h-2z" />
-      <path fill="#fff985" d="M13-5h3v3h-3zM13 2h3v3h-3z" />
-      <path fill="#ff606d" d="M-16-5h2v3h-2zM-16 2h2v3h-2z" />
-      {stopped && <path fill="#ff544d" d="M-20-6h6v4h-6zM-20 2h6v4h-6z" />}
+      <g transform={peer ? 'rotate(180)' : undefined}>
+        <path
+          stroke="#192f44"
+          strokeWidth="3"
+          strokeLinecap="round"
+          d="M-12-8h4M-12 8h4M8-8h4M8 8h4"
+        />
+        <rect x="-17" y="-8.8" width="34" height="17.6" rx="6" fill={paint} />
+        <path
+          d="M-15-6Q-14-8-9-8H10Q14-8 15-6"
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity=".75"
+        />
+        <path
+          d="M-13 0Q-13-6.5-9-6.5H4Q10-6.5 10 0T4 6.5H-9Q-13 6.5-13 0"
+          fill="url(#drive-glass)"
+        />
+        <path
+          d="M5-5Q8-4 8-1M-11 0Q-11-4-9-4"
+          stroke="#b9f5ff"
+          strokeWidth=".8"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <rect x="-7" y="-5.5" width="12" height="11" rx="3" fill={paint} />
+        <circle cx="-1" r="2.8" fill="#194661" />
+        <circle cx="-1" cy="-.5" r="1.7" fill="#6bebfc" />
+        <circle cx="-1.6" cy="-1.2" r=".8" fill="white" />
+        <path
+          d="M4 6.5l2 3M4-6.5l2-3"
+          stroke={peer ? '#026a96' : '#d8e1e7'}
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M16-2.5q0-2-1.5-3.5M16 2.5q0 2-1.5 3.5"
+          stroke="#ffeb86"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M-16-3l1-2M-16 3l1 2"
+          stroke="#f14b32"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        {stopped &&
+          [-4, 4].map((cy) => (
+            <circle key={cy} cx="-16" cy={cy} r="7" fill="url(#drive-brake)" />
+          ))}
+      </g>
     </g>
   );
 }
@@ -59,21 +110,60 @@ function Coupe({
 function Truck() {
   return (
     <g transform="translate(108 42)">
-      <path fill="#20152e" d="M0 0h40v3h11v3h3v16h-3v4H0z" />
-      <path fill="#a4435f" d="M39 4h12v3h2v13h-3v3H39z" />
-      <path fill="#fb884d" d="M39 4h12v3h2v11H39z" />
-      <path fill="#372852" d="M46 5h4v3h2v8h-2v3h-4z" />
-      <path fill="#ffd396" d="M40 4h6v2h-6zM51 6h2v3h-2zM51 16h2v3h-2z" />
-      <path fill="#ae5673" d="M1 1h36v22H1z" />
-      <path fill="#ffbe69" d="M1 1h36v19H1z" />
-      <path fill="#ffe395" d="M1 1h36v2H1z" />
+      <rect
+        x="2"
+        y="4"
+        width="54"
+        height="23"
+        rx="5"
+        fill="#19334b"
+        opacity=".5"
+      />
+      <rect x="10" y="1" width="42" height="21" rx="4" fill="#19334b" />
+      <rect
+        x="38"
+        y="1.5"
+        width="16"
+        height="19"
+        rx="4.5"
+        fill="url(#drive-tangerine)"
+      />
+      <path
+        fill="url(#drive-glass)"
+        d="M45 3Q52 2 52 7V15Q52 20 45 19Q48 11 45 3"
+      />
+      <path
+        d="M47 4Q50 4 51 7M53 6v2m0 6v2"
+        stroke="#fffac9"
+        strokeLinecap="round"
+        strokeWidth="1.5"
+        fill="none"
+      />
+      <path
+        d="M42 4h-2v12"
+        stroke="#ffe799"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <rect width="39" height="23" rx="3" fill="#c96429" />
+      <rect
+        y="-1"
+        width="38"
+        height="22"
+        rx="2.8"
+        fill="url(#drive-tangerine)"
+        stroke="#fff4c0"
+        strokeWidth=".7"
+      />
       {Array.from({ length: 8 }, (_, i) => (
-        <path
+        <g
           key={i}
-          transform={`translate(${4 + i * 4} 0)`}
-          fill="#ed904f"
-          d="M0 4h2v14H0z"
-        />
+          transform={`translate(${4 + i * 4.3} 0)`}
+          strokeLinecap="round"
+        >
+          <path stroke="#c7571d" opacity=".5" strokeWidth="1.6" d="M0 3V17" />
+          <path stroke="#ffdda0" d="M1 3V17" />
+        </g>
       ))}
     </g>
   );
@@ -81,73 +171,135 @@ function Truck() {
 
 const street = (
   <>
-    <rect width="288" height="132" fill="#44355a" />
-    <rect y="14" width="288" height="106" fill="#896590" />
+    <defs>
+      <radialGradient id="drive-foliage" cx=".27" cy=".17" r=".88">
+        <stop stopColor="#dbf886" />
+        <stop offset=".4" stopColor="#93cf64" />
+        <stop offset=".78" stopColor="#46a36d" />
+        <stop offset="1" stopColor="#237f68" />
+      </radialGradient>
+      <radialGradient id="drive-brake">
+        <stop stopColor="#fffdb5" />
+        <stop offset=".3" stopColor="#ff4214" />
+        <stop offset="1" stopColor="#ff1d05" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="drive-glass" x2=".5" y2="1">
+        <stop stopColor="#80bfdc" />
+        <stop offset=".45" stopColor="#26506e" />
+        <stop offset="1" stopColor="#163243" />
+      </linearGradient>
+      <linearGradient id="drive-road" x2="0" y2="1">
+        <stop stopColor="#3e5972" />
+        <stop offset=".32" stopColor="#61798c" />
+        <stop offset=".78" stopColor="#556d82" />
+        <stop offset="1" stopColor="#445e73" />
+      </linearGradient>
+      <linearGradient id="drive-blue" x2="0" y2="1">
+        <stop stopColor="#bcefff" />
+        <stop offset=".22" stopColor="#32cafa" />
+        <stop offset=".65" stopColor="#159de2" />
+        <stop offset="1" stopColor="#0462a4" />
+      </linearGradient>
+      <linearGradient id="drive-ivory" x2="0" y2="1">
+        <stop stopColor="white" />
+        <stop offset=".46" stopColor="#fffaf0" />
+        <stop offset=".78" stopColor="#e9ece7" />
+        <stop offset="1" stopColor="#94aabd" />
+      </linearGradient>
+      <linearGradient id="drive-tangerine" x2=".1" y2="1">
+        <stop stopColor="#ffe39b" />
+        <stop offset=".32" stopColor="#ffab45" />
+        <stop offset=".75" stopColor="#ff8734" />
+        <stop offset="1" stopColor="#ee6120" />
+      </linearGradient>
+      <pattern
+        id="drive-paving"
+        width="16"
+        height="10"
+        patternUnits="userSpaceOnUse"
+      >
+        <rect width="16" height="10" fill="#ded8c6" />
+        <rect width="15.4" height="9.4" fill="#f6eddb" rx=".8" />
+      </pattern>
+      <linearGradient id="drive-cone" x2="1" y2="0">
+        <stop stopColor="#1d3f58" stopOpacity=".55" />
+        <stop offset="1" stopColor="#1d3f58" stopOpacity=".1" />
+      </linearGradient>
+    </defs>
+    <rect width="288" height="132" fill="url(#drive-paving)" />
+    <path d="M0 0H288M0 132H288" stroke="#98ce8e" strokeWidth="26" />
+    <path d="M0 14H288M0 118H288" stroke="#fffcdf" strokeWidth="2" />
+    <path d="M0 35H288M0 102H288" stroke="#baaa94" strokeWidth="5" />
     <path
-      stroke="#634e75"
-      strokeDasharray="1 11"
-      strokeWidth="104"
-      d="M0 67H288"
-    />
-    <path stroke="#6f577e" d="M0 24H288M0 114H288" />
-    <path stroke="#bb8e96" d="M0 25H288M0 115H288" />
-    <path fill="#d59991" d="M0 32h288v5H0zM0 100h288v5H0z" />
-    <path
-      stroke="#ffcb81"
-      strokeDasharray="8 16"
-      strokeWidth="4"
+      stroke="#ffb144"
+      strokeDasharray="10 10"
+      strokeWidth="3"
       d="M0 34H288M0 103H288"
     />
-    <rect y="36" width="288" height="65" fill="#302949" />
-    <rect y="39" width="288" height="59" fill="#4a4669" />
+    <rect y="36" width="288" height="65" fill="url(#drive-road)" />
     <path
-      stroke="#dcd1a9"
-      strokeDasharray="14 10"
-      strokeWidth="2"
+      stroke="#ffdf90"
+      strokeDasharray="13 10"
+      strokeWidth="1.5"
+      strokeLinecap="round"
       d="M0 68H164M212 68H288"
     />
-    <path stroke="#eae3cf" d="M0 40H167M210 40H288M0 97H167M210 97H288" />
-    <path fill="#f3e6cf" d="M166 71h3v26h-3zM211 40h3v26h-3z" />
+    <path stroke="#f4f5ed" d="M0 40H167M210 40H288M0 97H167M210 97H288" />
+    <path stroke="#fffefa" strokeWidth="3" d="M167 71V97M213 40V66" />
+    {Array.from({ length: 9 }, (_, i) => (
+      <rect
+        key={i}
+        x="175"
+        y={39 + i * 6.9}
+        width="30"
+        height="4.4"
+        rx=".7"
+        fill="#fffcf0"
+      />
+    ))}
     <path
-      stroke="#eee3c8"
-      strokeWidth="5"
-      strokeDasharray="5 3"
-      d="M174 41V97M181 41V97M188 41V97M195 41V97M202 41V97"
-      opacity=".18"
+      stroke="#f5b63f"
+      strokeDasharray="1.4 2"
+      strokeWidth="3.5"
+      d="M176 30H204M176 107H204"
     />
-    <path
-      stroke="#e3d8be"
-      strokeWidth="30"
-      strokeDasharray="4 3"
-      d="M190 40V99"
-    />
-    <path fill="#ffde9e" d="M176 29h28v3h-28zM176 105h28v3h-28z" />
-    {[-6, 63, 132, 215].map((x) => (
+    {[0, 70, 224].map((x) => (
       <g key={x} transform={`translate(${x} 0)`}>
-        <path fill="#34204e" d="M0 0h59v17H0z" />
-        <path fill="#b95a72" d="M0 0h59v4H0z" />
-        <path fill="#ffb270" d="M0 0h59v2H0z" />
-        {[5, 16, 27, 38, 49].map((dx, i) => (
-          <path
+        <rect
+          x="3"
+          y="-5"
+          width="62"
+          height="24"
+          rx="4"
+          fill="#284a59"
+          opacity=".2"
+        />
+        <rect y="-7" width="61" height="22" rx="3" fill="#e2b489" />
+        {[4, 18, 32, 46].map((dx) => (
+          <rect
             key={dx}
-            transform={`translate(${dx} 6)`}
-            fill={i % 3 === 0 ? '#64b7c2' : '#ffcc76'}
-            d="M0 0h3v6H0zM4 0h3v6H4z"
+            x={dx}
+            y="6"
+            width="10"
+            height="7"
+            rx="1.5"
+            fill="url(#drive-glass)"
+            stroke="#fff8e7"
           />
         ))}
-        <path fill="#211735" d="M0 14h59v4H0z" />
+        <rect
+          x="-1"
+          y="-6"
+          width="63"
+          height="15"
+          rx="3"
+          fill={x === 70 ? '#3298a8' : '#ed7b4a'}
+        />
+        <path d="M2 2H58M2 5H58" stroke="#fff4c6" strokeOpacity=".35" />
       </g>
     ))}
-    <path fill="#302649" d="M0 124H288V132H0z" />
-    <path stroke="#b87570" strokeWidth="2" d="M0 123H288" />
-    <path
-      stroke="#e2a575"
-      strokeDasharray="3 9"
-      strokeWidth="5"
-      d="M0 124H288"
-    />
-    {[10, 28, 79, 154, 238, 276].map((x) => (
-      <Tree key={x} x={x} y={22} />
+    {[10, 28, 79, 136, 151, 239, 276].map((x) => (
+      <Tree key={x} x={x} y={18} />
     ))}
     {[5, 63, 118, 133, 218, 264, 280].map((x) => (
       <Tree key={x} x={x} y={122} />
@@ -162,19 +314,39 @@ const street = (
 function Walker({ step }: { step: boolean }) {
   return (
     <g>
-      <rect x="-6" y="3" width="12" height="4" fill="#342040" opacity=".7" />
+      <ellipse cx="2" cy="6" rx="7" ry="3.3" fill="#14374e" opacity=".45" />
       <path
-        fill="#292042"
-        d={step ? 'M-4 2h3v6h-3zM1 2h3v3H1z' : 'M-4 2h3v3h-3zM1 2h3v6H1z'}
+        d={step ? 'M-2 2v6M2 2v3' : 'M-2 2v3M2 2v6'}
+        stroke="#143450"
+        strokeWidth="3"
+        strokeLinecap="round"
       />
       <path
-        fill="#532345"
-        d="M-6-2h12v5H-6zM-4 3h8v2h-8zM-4-8h8v2h1v6H-5v-6h1z"
+        d="M-5 3Q-4-3 0-3T5 3"
+        fill="none"
+        stroke="#e34335"
+        strokeWidth="3.3"
+        strokeLinecap="round"
       />
-      <path fill="#fa446d" d="M-5-1H5v3H3v2h-6V2h-2z" />
-      <path fill="#ffd098" d="M-4-4h8v4h-8zM-5 1h2v2h-2zM3 1h2v2H3z" />
-      <path fill="#392749" d="M-4-6h8v3H-4zM-2-8h4v2h-4z" />
-      <path fill="#f9a764" d="M-3-6h4v1h-4z" />
+      <rect
+        x="-4"
+        y="-2"
+        width="8"
+        height="7"
+        rx="2.3"
+        fill="url(#drive-tangerine)"
+      />
+      <circle cy="-3" r="5" fill="#ffcc94" />
+      <path
+        d="M-5-2C-8-10 6-11 5-3Q2-3 0-5Q-2-2-5-2"
+        fill="url(#drive-glass)"
+      />
+      <path
+        stroke="#202f40"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        d="M-2-2v.6M2-2v.6"
+      />
     </g>
   );
 }
@@ -324,12 +496,12 @@ export function DrivingTrial({
   const signal = lost ? '#ff7690' : safe ? '#6ff2c7' : '#ffd359';
   return (
     <div className="drive-trial" data-stage={stage}>
-      <svg viewBox="0 0 288 132" shapeRendering="crispEdges" aria-hidden="true">
+      <svg viewBox="0 0 288 132" strokeLinejoin="round" aria-hidden="true">
         {street}
         {!connected ? (
           <path
-            d="M128 41 219 13 227 53 161 65Z"
-            fill="#1f133f"
+            d="M113 40 217 13 228 53 162 64Z"
+            fill="url(#drive-cone)"
             opacity=".74"
           />
         ) : (
@@ -346,8 +518,8 @@ export function DrivingTrial({
               <Walker step={!safe && Math.floor(clock * 5) % 2 === 0} />
               <path
                 fill="none"
-                stroke="#392342"
-                strokeWidth="3"
+                stroke="#153654"
+                strokeWidth="3.8"
                 d="M-5-10h-5v5M5-10h5v5M-5 10h-5v-5M5 10h5v-5"
               />
               <path
@@ -362,25 +534,42 @@ export function DrivingTrial({
         <g transform={`translate(${x} 84)`}>
           <path d="M16-5L48-13V13L16 5Z" fill="#fff193" opacity=".18" />
           <Coupe stopped={stopped} />
-          <path fill="#301632" d="M-5 17h10v1H7v5H-7v-5h2z" />
-          <path fill={signal} d="M-1 15h2v2h2v2h2v2H-5v-2h2v-2h2z" />
+          <circle cy="18" r="6.6" fill="#153654" />
+          <path
+            stroke={signal}
+            strokeWidth="2"
+            fill="none"
+            d="M-3 19l3-3 3 3"
+            strokeLinecap="round"
+          />
         </g>
         {connected && (
-          <path
-            d="M235 36h25"
-            stroke="#62ffe3"
-            strokeWidth="2"
-            strokeDasharray="5 2"
-          />
+          <g transform="translate(248 39)">
+            <circle cy="1" r="1.4" fill="#147f91" />
+            <path
+              stroke="#147f91"
+              strokeWidth="2"
+              d="M-3-2Q0-5 3-2M-6-5Q0-10 6-5"
+              fill="none"
+              strokeLinecap="round"
+            />
+          </g>
         )}
         {stage === 'approach' && (
           <path stroke="#ffdf74" strokeWidth="3" d={`M${x + 17} 97H165`} />
         )}
         {stage === 'waiting' && (
-          <rect x="174" y="6" width="32" height="4" fill="#382145" />
+          <rect x="174" y="6" rx="2" width="32" height="4" fill="#153654" />
         )}
         {stage === 'waiting' && (
-          <rect x="174" y="6" width={32 * crossing} height="4" fill="#73f9d6" />
+          <rect
+            x="174"
+            y="6"
+            rx="2"
+            width={32 * crossing}
+            height="4"
+            fill="#73f9d6"
+          />
         )}
       </svg>
       <div className="drive-deck">

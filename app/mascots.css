@@ -1,0 +1,141 @@
+/* Pivot points are expressed in the local coordinates of the figure. */
+.cq-host-body {
+  transform-origin: 48px 114px;
+  animation: cq-breathe 3.2s ease-in-out infinite;
+}
+.cq-host-arm {
+  transform-origin: 27px 78px;
+  animation: cq-swing 3.2s ease-in-out infinite;
+}
+.cq-host-head {
+  transform-origin: 48px 76px;
+  animation: cq-tilt 6.4s ease-in-out infinite;
+}
+.cq-eye {
+  transform-origin: 0 1px;
+  animation: cq-blink 4.7s ease-in-out infinite;
+}
+.cq-kitten-body {
+  transform-origin: 61px 110px;
+  animation: cq-breathe 2.2s ease-in-out infinite;
+}
+.cq-kitten-head {
+  transform-origin: 61px 85px;
+  animation: cq-tilt 4.4s ease-in-out infinite reverse;
+}
+.cq-kitten-head .cq-eye {
+  animation-delay: -1.7s;
+}
+.cq-tail {
+  transform-origin: 0 0;
+  animation: cq-swish 2s ease-in-out infinite;
+}
+.walking .cq-tail {
+  animation-duration: 0.8s;
+}
+.walking .cq-kitten-body {
+  animation: cq-hop 0.24s ease-in-out infinite;
+}
+.walking .cq-kitten-head {
+  animation: cq-nod 0.48s ease-in-out infinite;
+}
+.walking .cq-leg {
+  transform-origin: 0 0;
+  animation: cq-step 0.48s ease-in-out infinite;
+}
+.walking .cq-profile .cq-leg {
+  animation-name: cq-stride;
+}
+.walking .cq-leg.cq-opposite {
+  animation-delay: -0.24s;
+}
+@keyframes cq-breathe {
+  50% {
+    transform: scale(1.01, 1.025);
+  }
+}
+@keyframes cq-swing {
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes cq-tilt {
+  30%,
+  95% {
+    transform: rotate(0deg);
+  }
+  48%,
+  60% {
+    transform: translateY(-1px) rotate(-4deg);
+  }
+  81% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes cq-blink {
+  0%,
+  23%,
+  27%,
+  86%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  25%,
+  88% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes cq-swish {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes cq-hop {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes cq-nod {
+  25% {
+    transform: rotate(3deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes cq-step {
+  25% {
+    transform: translateY(-8px) scaleY(0.93);
+  }
+  75% {
+    transform: translateY(2px) scaleY(1.04);
+  }
+}
+@keyframes cq-stride {
+  0%,
+  100% {
+    transform: rotate(21deg);
+  }
+  25% {
+    transform: translateY(-9px);
+  }
+  50% {
+    transform: rotate(-21deg);
+  }
+  75% {
+    transform: translateY(1px);
+  }
+}
+.arcade[data-running='no'] :is(.visitor-cat, .plaza-host) g {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.visitor-cat, .plaza-host) g {
+    animation: none !important;
+  }
+}

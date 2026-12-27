@@ -1,56 +1,66 @@
 .signal-trial {
-  background: #fff5dd;
-  color: #241b40;
-  font: 400 17px/1.35 var(--pixel);
+  background: #fffaf0;
+  color: #153654;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
   container-type: inline-size;
 }
 .signal-guide {
-  padding: 12px 3%;
-  font-size: clamp(15px, 4.6cqw, 18px);
+  padding: 13px 3%;
+  font-size: clamp(14px, 4.2cqw, 16px);
   text-align: center;
   text-wrap: balance;
 }
 .signal-module {
-  --signal-color: #72ffdb;
-  --wire-off: #aea2cb;
+  --signal-color: #46ffe0;
+  --wire-off: #a0bccc;
   display: grid;
   grid-template-columns: 1fr min(68%, 312px) 1fr;
   align-items: center;
   isolation: isolate;
   position: relative;
-  padding: 14px 1.5%;
-  border-block: 3px solid #211932;
-  background-color: #241b40;
-  background-image: radial-gradient(#4f4168 1px, transparent 1.2px);
-  background-size: 10px 10px;
+  padding: 15px 1.5%;
+  background-image:
+    radial-gradient(#5499b738 0.8px, transparent 1px),
+    linear-gradient(150deg, #e0f5fb, #b4dce7);
+  background-size:
+    12px 12px,
+    cover;
+  box-shadow: inset 0 2px 5px #38849721;
 }
 .signal-board {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border: 3px solid #14112d;
+  border: 3px solid #183a51;
+  border-radius: 15px;
+  background: #153654;
   box-shadow:
-    0 -2px #797096,
-    0 3px #100c22;
+    0 4px 0 #0f2e41,
+    0 9px 12px #15365435;
 }
 .signal-trial button.signal-tile {
   width: 100%;
   aspect-ratio: 1;
-  background: #40345e;
+  background: linear-gradient(160deg, #537a98, #325671 78%);
   padding: 0;
   touch-action: manipulation;
   border: 0;
+  border-radius: 12px;
   box-shadow:
-    inset 0 0 0 2px #261e40,
-    inset 0 4px #5a4b7a;
+    inset 0 0 0 1px #153654,
+    inset 0 3px #ffffff38,
+    inset 0 -4px #0a2b4a52;
   color: var(--wire-off);
   position: relative;
 }
 .signal-trial .signal-tile[data-live='true'] {
-  background: #1e465b;
+  background: linear-gradient(140deg, #268894, #16566c);
   color: var(--signal-color);
   box-shadow:
-    inset 0 0 0 2px #142541,
-    inset 0 4px #306578;
+    inset 0 0 0 1px #103047,
+    inset 0 3px #71f2ee53,
+    inset 0 -4px #16446196;
 }
 .signal-trial .signal-tile svg,
 .signal-io svg {
@@ -61,12 +71,12 @@
   opacity: 0;
 }
 .signal-tile[data-live='true'] .signal-glint {
-  opacity: 0.8;
-  animation: signal-flicker 0.8s steps(8) infinite;
+  opacity: 0.9;
+  animation: signal-flicker 1.4s ease-in-out infinite;
 }
 @keyframes signal-flicker {
   50% {
-    opacity: 0.24;
+    opacity: 0.2;
   }
 }
 .signal-io {
@@ -74,6 +84,7 @@
   max-width: 86px;
   align-self: center;
   position: relative;
+  margin: 0;
 }
 .signal-source {
   justify-self: end;
@@ -87,12 +98,16 @@
 }
 .signal-io::before {
   content: '';
-  width: 26%;
+  width: 27%;
   position: absolute;
   z-index: -1;
   height: 14%;
   top: 43%;
   background: currentColor;
+  box-shadow:
+    inset 0 2px #ffffff70,
+    inset 0 -2px #264c6233,
+    0 0 0 2px #164157;
 }
 .signal-source::before {
   right: -4px;
@@ -101,20 +116,20 @@
   left: -4px;
 }
 .signal-tools {
-  padding: 10px 3%;
+  padding: 14px 3% 16px;
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: clamp(5px, 2cqw, 12px);
-  font-size: clamp(14px, 4.3cqw, 17px);
+  font-size: clamp(14px, 4.3cqw, 16px);
 }
 .signal-tools output {
   margin-right: auto;
   line-height: 1.2;
-  color: #584569;
+  color: #426076;
 }
 .signal-module[data-online='true'] + .signal-tools output {
-  color: #126450;
+  color: #0a6e65;
 }
 .signal-trial .signal-tools button {
   display: flex;
@@ -124,34 +139,56 @@
   white-space: nowrap;
   min-height: 40px;
   padding: 5px clamp(6px, 2.7cqw, 16px);
-  background: #ffcc65;
-  color: #261b42;
+  color: #153654;
+  background: linear-gradient(#f5fcff, #d8edf6);
+  border: 1px solid #b1d2df;
+  border-radius: 15px;
+  box-shadow:
+    0 3px 0 #a3bfcb,
+    0 5px 8px #15365419,
+    inset 0 1px #ffffffc9;
   font: inherit;
-  border: 2px solid #261b42;
-  box-shadow: 0 3px #261b42;
+  font-weight: 700;
   touch-action: manipulation;
+  user-select: none;
+  transition:
+    filter 0.15s,
+    transform 0.15s;
+}
+.signal-trial .signal-tools button:first-of-type {
+  background: linear-gradient(#ffbf6b, #ff8e3d);
+  border-color: #f48d38;
+  box-shadow:
+    0 3px 0 #d76d28,
+    0 5px 10px #d76d2821,
+    inset 0 1px #ffffff91;
 }
 .signal-trial .signal-tools button:last-child {
-  background: #fff9ee;
+  background: linear-gradient(#f5fcff, #d8edf6);
 }
 .signal-trial .signal-tools button:active {
   box-shadow: none;
-  transform: translateY(3px);
+  transform: translateY(2px);
+}
+.signal-trial .signal-tools button:focus-visible {
+  outline: 3px solid #147f91;
+  outline-offset: 3px;
 }
 .signal-trial .signal-tile:focus-visible,
 .signal-trial .signal-tile[data-hint='true'] {
-  outline: 3px solid #ffe081;
+  outline: 3px solid #ffe099;
   outline-offset: -4px;
   z-index: 1;
 }
 .signal-trial .signal-tile[data-hint='true']::after {
   content: '↻';
   position: absolute;
-  inset: 0;
+  inset: 4px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
-  color: #fff5dd;
-  background: #221732a3;
+  color: #fffaf0;
+  background: #153654cf;
   font:
     700 clamp(24px, 8cqw, 35px)/1 system-ui,
     sans-serif;
@@ -159,7 +196,7 @@
 }
 @media (hover: hover) {
   .signal-trial button:enabled:hover {
-    filter: brightness(1.22);
+    filter: brightness(1.1);
   }
 }
 @container (max-width:308px) {
@@ -168,6 +205,9 @@
   }
   .signal-tools button svg {
     display: none;
+  }
+  .signal-trial button.signal-tile {
+    border-radius: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

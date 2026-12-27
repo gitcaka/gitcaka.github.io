@@ -1,59 +1,72 @@
 .parcel-trial {
-  color: #241b40;
-  background: #fff5dd;
+  color: #153654;
+  background: #fffaf0;
   text-align: center;
-  padding-bottom: 12px;
+  padding-bottom: 13px;
 }
 .parcel-trial svg {
   display: block;
   width: 100%;
-  border-bottom: 3px solid #241b40;
 }
 .parcel-axis {
-  transition: transform 115ms linear;
+  transition: transform 115ms ease-out;
 }
 .parcel-trial output {
   display: block;
-  padding: 10px 2px;
-  font: 400 clamp(16px, 3vw, 19px)/1.22 var(--pixel);
+  padding: 12px 8px;
+  font-size: clamp(14px, 3vw, 16px);
+  font-weight: 600;
+  line-height: 1.4;
 }
 .parcel-trial .parcel-miss {
-  color: #a13335;
+  color: #a2352c;
 }
 .parcel-trial .parcel-pad {
   display: grid;
   grid-template-columns: 1fr 1.2fr 1fr;
   gap: clamp(6px, 2vw, 12px);
-  padding: 0 clamp(10px, 4vw, 26px) 12px;
+  padding: 0 clamp(10px, 4vw, 26px) 14px;
 }
 .parcel-pad button[type='button'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff5dd;
-  background: #503371;
-  border: 2px solid #241b40;
-  font: 400 clamp(16px, 3.5vw, 20px)/1 var(--pixel);
-  height: 44px;
-  min-width: 0;
+  color: #153654;
+  background: linear-gradient(#f5fcff, #d8edf6);
+  border: 1px solid #b1d2df;
+  border-radius: 15px;
   box-shadow:
-    0 3px #241b40,
-    inset 0 3px #75579a,
-    inset 0 -4px #392452;
+    0 3px 0 #a3bfcb,
+    0 5px 8px #15365419,
+    inset 0 1px #ffffffc9;
+  font: inherit;
+  font-weight: 700;
   touch-action: manipulation;
   user-select: none;
+  transition:
+    filter 0.15s,
+    transform 0.15s;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  font-size: clamp(14px, 3.5vw, 17px);
+  line-height: 1.15;
 }
 .parcel-pad button[type='button']:nth-child(2) {
-  color: #241b40;
-  background: #ffcc65;
+  background: linear-gradient(#ffbf6b, #ff8e3d);
+  border-color: #f48d38;
   box-shadow:
-    0 3px #241b40,
-    inset 0 3px #fff1a5,
-    inset 0 -4px #f5974f;
+    0 3px 0 #d76d28,
+    0 5px 10px #d76d2821,
+    inset 0 1px #ffffff91;
 }
-.parcel-pad button[type='button']:active {
+.parcel-trial .parcel-pad button:active {
   transform: translateY(2px);
   box-shadow: none;
+}
+.parcel-trial .parcel-pad button:focus-visible {
+  outline: 3px solid #147f91;
+  outline-offset: 3px;
 }
 .parcel-pad button[aria-disabled='true'] {
   opacity: 0.6;
@@ -61,14 +74,21 @@
 }
 .parcel-trial small {
   display: block;
-  font:
-    13px/1.2 system-ui,
-    sans-serif;
-  color: #5f5377;
+  font-size: 13px;
+  line-height: 1.2;
+  color: #446378;
+}
+@media (hover: hover) {
+  .parcel-pad button[aria-disabled='false']:hover {
+    filter: brightness(1.05);
+  }
 }
 @media (pointer: coarse) {
   .parcel-trial small {
     display: none;
+  }
+  .parcel-trial .parcel-pad {
+    padding-bottom: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

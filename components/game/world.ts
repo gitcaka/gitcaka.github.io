@@ -11,32 +11,32 @@ export const places: Place[] = [...challenges, 'host', 'park'];
 
 export const landmarks = {
   car: {
-    pos: { x: 364, y: 476 },
-    zone: [114, 150, 450, 297],
+    pos: { x: 454, y: 470 },
+    zone: [82, 145, 492, 294],
     label: ['路口盲区', 'Blind spot'],
     icon: '01',
     facing: 'up',
   },
   arm: {
-    pos: { x: 1401, y: 478 },
-    zone: [1188, 148, 416, 299],
+    pos: { x: 1344, y: 470 },
+    zone: [1190, 145, 422, 294],
     label: ['快递搬运', 'Parcel pickup'],
     icon: '02',
     facing: 'up',
   },
   screen: {
-    pos: { x: 1398, y: 544 },
-    zone: [1186, 587, 408, 249],
+    pos: { x: 1398, y: 513 },
+    zone: [1175, 523, 428, 285],
     label: ['接通信号', 'Signal link'],
     icon: '03',
     facing: 'down',
   },
   park: {
-    pos: { x: 333, y: 539 },
-    zone: [73, 563, 410, 260],
+    pos: { x: 568, y: 624 },
+    zone: [64, 505, 428, 302],
     label: ['江边小亭', 'Pavilion'],
     icon: '♥',
-    facing: 'down',
+    facing: 'left',
   },
   host: {
     pos: { x: 836, y: 505 },
@@ -97,10 +97,10 @@ export const heading = (x: number, y: number): Heading =>
       : 'up';
 export function closest(p: Point): Place | null {
   // The upper and lower shops have neighboring doors; keep the midline neutral.
-  if (p.x < 538 && p.x > 94 && p.y < 504) return 'car';
-  if (p.x < 498 && p.x > 92 && p.y > 514) return 'park';
-  if (p.x > 1190 && p.y < 504) return 'arm';
-  if (p.x > 1190 && p.y > 514) return 'screen';
+  if (p.x < 538 && p.x > 94 && p.y < 486) return 'car';
+  if (p.x < 628 && p.y > 544) return 'park';
+  if (p.x > 1190 && p.y < 487) return 'arm';
+  if (p.x > 1190 && p.y > 498) return 'screen';
   if (distance(p, landmarks.host.pos) < 131) return 'host';
   return null;
 }
@@ -108,14 +108,12 @@ export function closest(p: Point): Place | null {
 // Rectangles describe where the cat's feet can land. Corridors overlap at
 // the crossroads, leaving clearance for the railings and the two stalls.
 const lanes = [
-  [76, 456, 1594, 546],
-  [520, 456, 1152, 733],
-  [642, 695, 1030, 820],
-  [685, 800, 989, 869],
-  [575, 416, 754, 489],
-  [922, 416, 1120, 489],
-  [94, 528, 551, 554],
-  [1112, 518, 1567, 565],
+  [376, 452, 1594, 484],
+  [552, 452, 1115, 800],
+  [615, 786, 1057, 852],
+  [620, 416, 754, 489],
+  [922, 416, 1110, 489],
+  [1104, 458, 1574, 513],
 ] as const;
 function clamp(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(v, hi));
@@ -147,16 +145,15 @@ function clear(a: Point, b: Point) {
 }
 // Shortest visible path through the corners of the walkable sections.
 const corners = [
-  { x: 525, y: 541 },
-  { x: 1147, y: 541 },
-  { x: 525, y: 461 },
-  { x: 1147, y: 461 },
-  { x: 648, y: 728 },
-  { x: 1025, y: 728 },
-  { x: 690, y: 815 },
-  { x: 984, y: 815 },
-  { x: 748, y: 465 },
-  { x: 930, y: 465 },
+  { x: 554, y: 482 },
+  { x: 1113, y: 482 },
+  { x: 554, y: 454 },
+  { x: 1113, y: 454 },
+  { x: 618, y: 798 },
+  { x: 1054, y: 798 },
+  { x: 752, y: 455 },
+  { x: 924, y: 455 },
+  { x: 1107, y: 511 },
 ];
 const edges = corners.map((a) => corners.map((b) => clear(a, b)));
 export function route(a: Point, to: Point): Point[] {

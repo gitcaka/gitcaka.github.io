@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { useSite } from './site-context';
-import { createRooftop } from '@/lib/rooftop/scene';
+import { drawRiverSky } from '@/lib/river-sky';
 
 const motionKey = 'wc-scenery';
 
@@ -85,12 +85,15 @@ export function Skyline({ playing }: { playing: boolean }) {
   const painting = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
-  const [loaded, setLoaded] = useState(false);
+  const [layout, setLayout] = useState<'wide' | 'tall' | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const target = painting.current!;
-    const check = () => setLoaded(target.naturalWidth > 0);
+    const check = () => {
+      if (target.naturalWidth > 0)
+        setLayout(target.naturalWidth < target.naturalHeight ? 'tall' : 'wide');
+    };
     target.addEventListener('load', check);
     check();
     const observer = new IntersectionObserver(([entry]) =>
@@ -103,12 +106,8 @@ export function Skyline({ playing }: { playing: boolean }) {
     };
   }, []);
 
-  const renderer = useRef<ReturnType<typeof createRooftop> | null>(null);
   useEffect(() => {
-    renderer.current = null;
-  }, [night]);
-  useEffect(() => {
-    if (!visible || !loaded) return;
+    if (!visible || !layout) return;
     const surface = canvas.current!;
     let frame = 0,
       last = 0,
@@ -121,8 +120,7 @@ export function Skyline({ playing }: { playing: boolean }) {
         last = now;
         next = Math.max(next + 1000 / 30, now + 1000 / 60);
         try {
-          renderer.current ??= createRooftop(surface, painting.current!, night);
-          renderer.current(elapsed.current);
+          drawRiverSky(surface, elapsed.current, night);
         } catch {
           // Always leave the static scene and links usable in a restricted browser.
           surface
@@ -145,53 +143,36 @@ export function Skyline({ playing }: { playing: boolean }) {
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, [loaded, visible, playing, night]);
+  }, [layout, visible, playing, night]);
   return (
     <div
       className={'skyline' + (night ? ' visible-sky' : '')}
       aria-hidden="true"
     >
-      <svg className="grading" width="0" height="0" focusable="false">
-        <filter
-          id="midnight"
-          x="0"
-          y="0"
-          width="100%"
-          height="100%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feComponentTransfer>
-            <feFuncR
-              type="table"
-              tableValues="0.008 0.028 0.038 0.062 0.085 0.12 0.18 0.3 0.58"
-            />
-            <feFuncG
-              type="table"
-              tableValues="0.016 0.065 0.10 0.17 0.23 0.35 0.48 0.78 1"
-            />
-            <feFuncB
-              type="table"
-              tableValues="0.035 0.08 0.17 0.28 0.46 0.66 0.88 0.98 1"
-            />
-          </feComponentTransfer>
-          <feColorMatrix
-            type="matrix"
-            values="1 0.3 -0.22 0 0  0.16 0.85 0.11 0 0  0.41 0.18 0.86 0 0  0 0 0 1 0"
-          />
-        </filter>
-      </svg>
       <div className="sky-layer">
         <picture>
+          <source
+            media="(max-aspect-ratio: 17/20)"
+            srcSet={
+              night
+                ? '/media/skyride-tall-night.webp'
+                : '/media/skyride-tall.webp'
+            }
+          />
           <img
             ref={painting}
             alt=""
-            src="/media/rooftop.webp"
+            src={night ? '/media/skyride-night.webp' : '/media/skyride.webp'}
             fetchPriority="high"
             width={1672}
             height={941}
           />
         </picture>
-        <canvas ref={canvas} width={1672} height={941} />
+        <canvas
+          ref={canvas}
+          width={layout === 'tall' ? 941 : 1672}
+          height={layout === 'tall' ? 1672 : 941}
+        />
       </div>
     </div>
   );

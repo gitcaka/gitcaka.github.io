@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import './portfolio.css';
-import '@fontsource/press-start-2p/latin-400.css';
-import '@fontsource/fusion-pixel-12px-proportional-sc/400.css';
+import '@fontsource-variable/nunito';
+import '@fontsource/caveat/latin-700.css';
+import '@fontsource/noto-sans-sc/900.css';
 import './journal.css';
 import './archive.css';
-import './rooftop.css';
+import './skyride.css';
 import './adventure.css';
+import './mascots.css';
 import './driving.css';
 import './parcel.css';
 import './signal.css';
@@ -21,6 +23,7 @@ const siteDescription =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  icons: { icon: '/favicon.svg' },
   title: {
     default: siteTitle,
     template: '%s · 曹武康 Wukang Cao',

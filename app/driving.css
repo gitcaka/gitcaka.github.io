@@ -1,20 +1,18 @@
 .drive-trial {
-  background: #fff5dd;
-  color: #241b40;
+  background: #fffaf0;
+  color: #153654;
   width: 100%;
-  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 .drive-trial > svg {
   width: 100%;
   display: block;
-  background: #302949;
-  border-bottom: 3px solid #241b40;
+  background: #c7e6e3;
 }
 .drive-trial .drive-deck {
   display: flex;
   gap: 16px;
   align-items: center;
-  padding: 18px;
+  padding: 18px 20px 21px;
 }
 .drive-deck output {
   flex: 1;
@@ -28,43 +26,51 @@
   flex: none;
   min-width: 114px;
   min-height: 45px;
-  padding: 8px 12px 10px;
-  color: #241b40;
-  background: #ffcd69;
-  border: 3px solid currentColor;
-  box-shadow:
-    0 3px #241b40,
-    inset 0 -4px #d78a51,
-    inset 0 3px #fff1aa;
-  font: 400 19px/1.1 var(--pixel);
-  letter-spacing: 0.025em;
+  padding: 8px 12px;
+  color: #153654;
+  border: 1px solid;
+  border-radius: 15px;
+  font: inherit;
+  font-weight: 700;
   touch-action: manipulation;
+  user-select: none;
+  transition:
+    filter 0.15s,
+    transform 0.15s;
+  background: linear-gradient(#ffbf6b, #ff8e3d);
+  border-color: #f48d38;
+  box-shadow:
+    0 3px 0 #d76d28,
+    0 5px 10px #d76d2821,
+    inset 0 1px #ffffff91;
+  font-size: 17px;
+  line-height: 1.1;
 }
 .drive-trial[data-stage='waiting'] .drive-deck button {
-  background: #ded3e0;
-  box-shadow:
-    0 3px #241b40,
-    inset 0 -4px #bcacbc,
-    inset 0 3px #fff8f4;
+  background: linear-gradient(#eef4f8, #dce6ed);
+  border-color: #c3d4db;
+  box-shadow: 0 3px 0 #a9bec8;
+  color: #486275;
 }
 .drive-trial[data-stage='clear'] .drive-deck button {
-  background: #80f5c7;
+  background: linear-gradient(#9eeed2, #55d4b3);
+  border-color: #60c1ae;
   box-shadow:
-    0 3px #241b40,
-    inset 0 -4px #3cb594,
-    inset 0 3px #ccffe6;
+    0 3px 0 #2c9c8b,
+    0 4px 10px #2c9c8b30;
 }
 .drive-trial:is([data-stage='early'], [data-stage='late']) output {
-  color: #ab2546;
+  color: #a2352c;
 }
 .drive-trial .drive-deck button:active {
   transform: translateY(2px);
+  box-shadow: none;
 }
 .drive-trial .drive-deck button:focus-visible {
-  outline: 3px solid #844893;
+  outline: 3px solid #147f91;
   outline-offset: 4px;
 }
-.drive-trial .drive-deck button:hover {
+.drive-trial .drive-deck button:enabled:hover {
   filter: brightness(1.05);
 }
 .drive-trial .drive-deck button:disabled {
@@ -79,8 +85,8 @@
     font-size: 14px;
   }
   .drive-trial .drive-deck button {
-    min-width: 92px;
-    font-size: 17px;
+    min-width: 88px;
+    font-size: 16px;
     padding-inline: 7px;
   }
 }

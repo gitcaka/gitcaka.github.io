@@ -10,10 +10,10 @@ import { useRiverSound } from '@/components/river-sound';
 import { GitHubIcon } from '@/components/sketches';
 import { Postcard } from '@/components/postcard';
 import { FullPageLink } from '@/components/full-page-link';
-import { Pixel } from '@/components/pixels';
+import { Mark } from '@/components/marks';
 import { Adventure } from '@/components/game/adventure';
 import { places, type Place } from '@/components/game/world';
-import { RooftopTour } from '@/components/rooftop-tour';
+import { Skyride } from '@/components/skyride';
 
 const selected = [
   {
@@ -124,25 +124,32 @@ function Welcome() {
         aria-labelledby="my-name"
       >
         <div className="welcome-copy">
-          <span className="command" lang="en">
-            <span aria-hidden="true">&gt;</span> HELLO, WORLD!
-            <i aria-hidden="true" />
+          <span className="greeting">
+            <span aria-hidden="true">👋</span>
+            {zh ? '你好，我是' : 'Hi there, I’m'}
           </span>
           <h1 id="my-name">
             {zh ? '曹武康' : 'Wukang Cao'}
-            <span className="sparkles" aria-hidden="true">
-              <Pixel name="star" />
-              <Pixel name="star" />
-            </span>
+            {zh && (
+              <span className="signature" lang="en">
+                Wukang Cao
+                <svg viewBox="0 0 182 18" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M2 13Q57 -4 165 6Q182 7 176 12Q102 4 14 16Q-3 19 2 13"
+                  />
+                </svg>
+              </span>
+            )}
           </h1>
           <p>
             {zh
               ? '我在重庆读研，做自动驾驶和机器人。'
-              : 'I study robotics and self-driving cars in Chongqing. '}
+              : 'I study self-driving cars and robotics in Chongqing. '}
             <br />
             {zh
-              ? '化身小橘猫，来我的实验室闯三关。'
-              : 'Play as a little cat on three missions in my lab.'}
+              ? '跟小橘一起，来我的江边实验室闯三关。'
+              : 'Join my cat for three games in my riverside lab.'}
           </p>
           <div className="start-links">
             <a
@@ -155,19 +162,19 @@ function Welcome() {
                 }
               }}
             >
-              <Pixel name="play" />
+              <Mark name="play" />
               {zh ? '开始游戏' : 'Play game'}
             </a>
             <FullPageLink href="/resume/" className="start-resume">
-              <Pixel name="document" />
+              <Mark name="document" />
               {zh ? '查看简历' : 'Résumé'}
             </FullPageLink>
           </div>
         </div>
-        <RooftopTour playing={playing && !game} begin={begin} />
+        <Skyride playing={playing && !game} begin={begin} />
         <div className="edge-width horizon">
           <span className="location">
-            <Pixel name="flag" />
+            <Mark name="flag" />
             {zh ? '重庆 · 中国' : 'Chongqing, CN'}
             <LocalTime />
           </span>
@@ -176,7 +183,7 @@ function Welcome() {
             className="down"
             aria-label={zh ? '向下浏览作品' : 'Scroll to work'}
           >
-            <Pixel name="down" />
+            <Mark name="down" />
           </a>
           <div className="scene-controls">
             {control}
@@ -362,7 +369,7 @@ function Contact() {
         <span className="chapter">03 / CONTACT</span>
         <h2>
           {zh ? '来聊聊吧' : 'Get in touch'}
-          <Pixel name="heart" />
+          <Mark name="heart" />
         </h2>
         <p>
           {zh
